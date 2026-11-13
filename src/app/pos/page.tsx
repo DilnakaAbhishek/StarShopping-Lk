@@ -14,19 +14,15 @@ import {
   CheckCircle,
   AlertTriangle,
   RotateCcw,
-  Edit2,
-  Lock,
-  ArrowRight,
-  Filter,
+  Tag,
+  Check,
 } from "lucide-react";
 import ReceiptModal from "@/components/ReceiptModal";
 
 interface CartItem {
   product: any;
   quantity: number;
-  unitPrice: number; // actual sold price
-  isPriceOverridden: boolean;
-  itemDiscount: number;
+  unitPrice: number;
 }
 
 export default function PosPage() {
@@ -39,22 +35,19 @@ export default function PosPage() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [loading, setLoading] = useState(true);
 
-  // Cart State
+  // Cart
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [discountType, setDiscountType] = useState<"NONE" | "FIXED" | "PERCENT">("NONE");
-  const [discountValue, setDiscountValue] = useState<string>("");
+  const [showExtras, setShowExtras] = useState(false);
+  const [discountAmount, setDiscountAmount] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<"CASH" | "CARD" | "BANK_TRANSFER" | "OTHER">("CASH");
-  const [amountPaid, setAmountPaid] = useState<string>("");
   const [saleNotes, setSaleNotes] = useState<string>("");
   const [managerOverride, setManagerOverride] = useState<boolean>(false);
-  const [managerOverrideNote, setManagerOverrideNote] = useState<string>("");
 
-  // Modals & Feedback
+  // Feedback
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [completedSale, setCompletedSale] = useState<any | null>(null);
 
-  // Fetch product catalog
   const loadData = async () => {
     try {
       setLoading(true);
@@ -81,10 +74,9 @@ export default function PosPage() {
   }, [user, authLoading, router]);
 
   const currency = settings?.currency || "Rs.";
-  const canOverridePrice = Boolean(permissions?.canOverridePrice);
   const canOverrideStock = Boolean(permissions?.canOverrideStock);
 
-  // Filter products by category & search term
+  // Filter products
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
       const matchCat = selectedCategory === "ALL" || p.categoryId === selectedCategory;
@@ -98,152 +90,94 @@ export default function PosPage() {
     });
   }, [products, selectedCategory, searchQuery]);
 
-  // Cart operations
+  // Cart Actions
   const addToCart = (product: any) => {
     setErrorMessage(null);
     setCart((prev) => {
-      const existingIdx = prev.findIndex((item) => item.product.id === product.id);
-      if (existingIdx >= 0) {
+      const idx = prev.findIndex((i) => i.product.id === product.id);
+      if (idx >= 0) {
         const next = [...prev];
-        next[existingIdx].quantity += 1;
+        next[idx].quantity += 1;
         return next;
-      } else {
-        return [
-          ...prev,
-          {
-            product,
-            quantity: 1,
-            unitPrice: product.sellingPrice,
-            isPriceOverridden: false,
-            itemDiscount: 0,
-          },
-        ];
       }
+      return [...prev, { product, quantity: 1, unitPrice: product.sellingPrice }];
     });
   };
 
-  const updateQuantity = (productId: string, delta: number) => {
+  const updateQty = (productId: string, delta: number) => {
     setCart((prev) =>
       prev
-        .map((item) => {
-          if (item.product.id === productId) {
-            const nextQty = item.quantity + delta;
-            return nextQty > 0 ? { ...item, quantity: nextQty } : null;
+        .map((i) => {
+          if (i.product.id === productId) {
+            const nextQty = i.quantity + delta;
+            return nextQty > 0 ? { ...i, quantity: nextQty } : null;
           }
-          return item;
+          return i;
         })
         .filter(Boolean) as CartItem[]
     );
   };
 
-  const setExactQuantity = (productId: string, value: string) => {
-    const qty = parseFloat(value);
-    if (isNaN(qty) || qty <= 0) return;
-    setCart((prev) =>
-      prev.map((item) =>
-        item.product.id === productId ? { ...item, quantity: qty } : item
-      )
-    );
-  };
-
-  const updatePrice = (productId: string, newPriceStr: string) => {
-    if (!canOverridePrice) return;
-    const price = parseFloat(newPriceStr);
-    if (isNaN(price) || price < 0) return;
-
-    setCart((prev) =>
-      prev.map((item) => {
-        if (item.product.id === productId) {
-          const isOverridden = Math.abs(price - item.product.sellingPrice) > 0.01;
-          return {
-            ...item,
-            unitPrice: price,
-            isPriceOverridden: isOverridden,
-          };
-        }
-        return item;
-      })
-    );
-  };
-
   const removeFromCart = (productId: string) => {
-    setCart((prev) => prev.filter((item) => item.product.id !== productId));
+    setCart((prev) => prev.filter((i) => i.product.id !== productId));
   };
 
   const clearCart = () => {
     setCart([]);
-    setDiscountType("NONE");
-    setDiscountValue("");
-    setAmountPaid("");
+    setDiscountAmount("");
     setSaleNotes("");
     setManagerOverride(false);
-    setManagerOverrideNote("");
     setErrorMessage(null);
   };
 
-  // Calculations
-  const cartSubtotal = useMemo(() => {
-    return cart.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
-  }, [cart]);
+  // Totals
+  const subtotal = useMemo(
+    () => cart.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0),
+    [cart]
+  );
+  const discount = Math.min(subtotal, Math.max(0, parseFloat(discountAmount) || 0));
+  const netTotal = Math.max(0, subtotal - discount);
 
-  const totalDiscount = useMemo(() => {
-    const val = parseFloat(discountValue) || 0;
-    if (discountType === "PERCENT") {
-      return (cartSubtotal * Math.min(100, Math.max(0, val))) / 100;
-    } else if (discountType === "FIXED") {
-      return Math.min(cartSubtotal, Math.max(0, val));
-    }
-    return 0;
-  }, [cartSubtotal, discountType, discountValue]);
+  // Check stock
+  const stockDeficit = useMemo(
+    () => cart.filter((i) => i.quantity > i.product.quantityOnHand),
+    [cart]
+  );
+  const hasDeficit = stockDeficit.length > 0;
 
-  const netTotal = Math.max(0, cartSubtotal - totalDiscount);
-
-  const tendered = parseFloat(amountPaid) || 0;
-  const changeDue = tendered > netTotal ? tendered - netTotal : 0;
-
-  // Stock availability check
-  const stockIssues = useMemo(() => {
-    return cart.filter((item) => item.quantity > item.product.quantityOnHand);
-  }, [cart]);
-
-  const hasStockDeficit = stockIssues.length > 0;
-
-  // Handle Checkout / Sale Submission
+  // Complete Sale
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
 
     if (cart.length === 0) {
-      setErrorMessage("Cart is empty. Add products to record a sale.");
+      setErrorMessage("Please select products to record a sale.");
       return;
     }
 
-    if (hasStockDeficit && !managerOverride) {
+    if (hasDeficit && !managerOverride) {
       setErrorMessage(
-        `Insufficient stock for: ${stockIssues
-          .map((i) => `'${i.product.name}' (In stock: ${i.product.quantityOnHand})`)
-          .join(", ")}. Authorized manager override is required.`
+        `Insufficient stock for: ${stockDeficit
+          .map((i) => `${i.product.name} (Only ${i.product.quantityOnHand} available)`)
+          .join(", ")}.`
       );
       return;
     }
 
     setSubmitting(true);
-
     try {
       const payload = {
         items: cart.map((i) => ({
           productId: i.product.id,
           quantity: i.quantity,
           unitPrice: i.unitPrice,
-          discount: i.itemDiscount,
         })),
-        discountType,
-        discountValue: parseFloat(discountValue) || 0,
+        discountType: discount > 0 ? "FIXED" : "NONE",
+        discountValue: discount,
         paymentMethod,
-        amountPaid: tendered > 0 ? tendered : netTotal,
+        amountPaid: netTotal,
         notes: saleNotes.trim() || undefined,
         managerOverride,
-        managerOverrideNote: managerOverrideNote.trim() || undefined,
       };
 
       const res = await fetch("/api/sales", {
@@ -253,144 +187,130 @@ export default function PosPage() {
       });
 
       const data = await res.json();
-
       if (!res.ok) {
-        setErrorMessage(data.error || "Sale failed");
+        setErrorMessage(data.error || "Sale recording failed");
         return;
       }
 
-      // Show receipt modal
       setCompletedSale(data.sale);
       clearCart();
-      // Reload inventory counts
       loadData();
     } catch {
-      setErrorMessage("Network error processing sale transaction.");
+      setErrorMessage("Network error while recording sale.");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#07080a] text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col">
       <Navbar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 flex flex-col lg:flex-row gap-5">
-        {/* LEFT COLUMN: Product Catalog & Search (Staff never needs to type names) */}
+      <main className="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 flex flex-col lg:flex-row gap-6">
+        {/* LEFT COLUMN: Product Catalog (Simple, clean cards) */}
         <div className="flex-1 flex flex-col gap-4 min-w-0">
-          {/* Search & Filter Bar */}
-          <div className="bg-[#0f131c] border border-[#1c2230] rounded-xl p-3.5 space-y-3">
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                <Search className="w-4 h-4" />
-              </div>
-              <input
-                type="text"
-                autoFocus
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Scan barcode or search by product name, SKU..."
-                className="w-full pl-10 pr-4 py-2.5 bg-[#080a0f] border border-[#242c3d] rounded-lg text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-colors"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery("")}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-xs text-slate-400 hover:text-white"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-
-            {/* Category Filter Pills */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+          {/* Search Bar */}
+          <div className="relative">
+            <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3.5" />
+            <input
+              type="text"
+              autoFocus
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search product or scan barcode..."
+              className="w-full pl-10 pr-4 py-2.5 bg-[#141417] border border-[#27272a] rounded-xl text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+            />
+            {searchQuery && (
               <button
-                onClick={() => setSelectedCategory("ALL")}
-                className={`px-3 py-1.5 rounded-lg whitespace-nowrap font-medium transition-colors ${
-                  selectedCategory === "ALL"
-                    ? "bg-emerald-600 text-white font-semibold"
-                    : "bg-[#141926] text-slate-300 hover:bg-[#1a2130] border border-[#242c3d]"
-                }`}
+                onClick={() => setSearchQuery("")}
+                className="absolute right-3 top-2.5 text-xs text-zinc-400 hover:text-white"
               >
-                All Products ({products.length})
+                Clear
               </button>
-              {categories.map((cat) => (
-                <button
-                  key={cat.id}
-                  onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-3 py-1.5 rounded-lg whitespace-nowrap font-medium transition-colors ${
-                    selectedCategory === cat.id
-                      ? "bg-emerald-600 text-white font-semibold"
-                      : "bg-[#141926] text-slate-300 hover:bg-[#1a2130] border border-[#242c3d]"
-                  }`}
-                >
-                  {cat.name}
-                </button>
-              ))}
-            </div>
+            )}
           </div>
 
-          {/* Product Grid / Catalog Selection */}
-          <div className="flex-1 overflow-y-auto max-h-[calc(100vh-270px)] pr-1">
+          {/* Category Filter Pills */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+            <button
+              onClick={() => setSelectedCategory("ALL")}
+              className={`px-3 py-1.5 rounded-lg whitespace-nowrap font-medium transition-colors ${
+                selectedCategory === "ALL"
+                  ? "bg-zinc-200 text-black font-semibold"
+                  : "bg-[#141417] text-zinc-400 hover:text-white border border-[#27272a]"
+              }`}
+            >
+              All ({products.length})
+            </button>
+            {categories.map((c) => (
+              <button
+                key={c.id}
+                onClick={() => setSelectedCategory(c.id)}
+                className={`px-3 py-1.5 rounded-lg whitespace-nowrap font-medium transition-colors ${
+                  selectedCategory === c.id
+                    ? "bg-zinc-200 text-black font-semibold"
+                    : "bg-[#141417] text-zinc-400 hover:text-white border border-[#27272a]"
+                }`}
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
+
+          {/* Product Grid */}
+          <div className="flex-1 overflow-y-auto max-h-[calc(100vh-230px)] pr-1">
             {loading ? (
-              <div className="py-20 text-center text-slate-400">
-                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-emerald-500 mx-auto mb-3" />
-                <span>Loading catalog items...</span>
+              <div className="py-20 text-center text-zinc-500 text-sm">
+                Loading products...
               </div>
             ) : filteredProducts.length === 0 ? (
-              <div className="bg-[#0f131c] border border-[#1c2230] rounded-xl p-12 text-center text-slate-400">
-                <Filter className="w-8 h-8 mx-auto text-slate-600 mb-2" />
-                <p className="text-sm font-medium">No products match your search.</p>
-                <p className="text-xs text-slate-500 mt-1">Try another keyword or category.</p>
+              <div className="bg-[#141417] border border-[#27272a] rounded-2xl p-12 text-center text-zinc-500 text-sm">
+                No products found. Try another search term.
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {filteredProducts.map((p) => {
-                  const inCartItem = cart.find((i) => i.product.id === p.id);
-                  const isOutOfStock = p.quantityOnHand <= 0;
-                  const isLow = p.quantityOnHand <= p.lowStockThreshold && !isOutOfStock;
+                  const inCart = cart.find((i) => i.product.id === p.id);
+                  const isOut = p.quantityOnHand <= 0;
 
                   return (
                     <button
                       key={p.id}
                       type="button"
                       onClick={() => addToCart(p)}
-                      className={`p-3 rounded-xl text-left border flex flex-col justify-between transition-all group relative active:scale-[0.98] ${
-                        inCartItem
-                          ? "bg-emerald-950/20 border-emerald-500/50 shadow-sm"
-                          : "bg-[#0f131c] border-[#1c2230] hover:border-slate-600 hover:bg-[#141926]"
+                      className={`p-4 rounded-xl text-left border flex flex-col justify-between transition-all group relative active:scale-[0.98] ${
+                        inCart
+                          ? "bg-emerald-950/20 border-emerald-500/40"
+                          : "bg-[#141417] border-[#27272a] hover:border-zinc-500"
                       }`}
                     >
-                      {inCartItem && (
-                        <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-black">
-                          {inCartItem.quantity} in cart
+                      {inCart && (
+                        <span className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-emerald-500 text-black text-[11px] font-bold flex items-center justify-center">
+                          {inCart.quantity}
                         </span>
                       )}
 
                       <div>
-                        <div className="text-[10px] font-mono text-slate-400 truncate">
-                          {p.sku || p.category?.name}
-                        </div>
-                        <h4 className="text-xs font-semibold text-slate-100 mt-1 line-clamp-2 group-hover:text-emerald-300 transition-colors">
+                        <span className="text-[11px] text-zinc-500 block truncate">
+                          {p.category?.name}
+                        </span>
+                        <h4 className="text-sm font-medium text-zinc-100 mt-1 line-clamp-2">
                           {p.name}
                         </h4>
                       </div>
 
-                      <div className="mt-3 pt-2 border-t border-[#1c2230]/60 flex items-center justify-between">
-                        <span className="text-sm font-bold text-emerald-400">
+                      <div className="mt-4 pt-2 border-t border-zinc-800/80 flex items-center justify-between">
+                        <span className="text-sm font-semibold text-emerald-400">
                           {formatCurrency(p.sellingPrice, currency)}
                         </span>
-
                         <span
-                          className={`text-[10px] font-mono font-medium px-1.5 py-0.5 rounded ${
-                            isOutOfStock
-                              ? "bg-rose-500/15 text-rose-300"
-                              : isLow
-                              ? "bg-amber-500/15 text-amber-300"
-                              : "bg-[#182030] text-slate-400"
+                          className={`text-[11px] font-medium px-2 py-0.5 rounded-md ${
+                            isOut
+                              ? "bg-rose-500/10 text-rose-400"
+                              : "bg-zinc-800 text-zinc-400"
                           }`}
                         >
-                          {p.quantityOnHand} left
+                          {p.quantityOnHand} in stock
                         </span>
                       </div>
                     </button>
@@ -401,52 +321,49 @@ export default function PosPage() {
           </div>
         </div>
 
-        {/* RIGHT COLUMN: POS Cart & Checkout Register */}
-        <div className="w-full lg:w-[420px] shrink-0 bg-[#0f131c] border border-[#1c2230] rounded-xl flex flex-col shadow-2xl">
+        {/* RIGHT COLUMN: Streamlined Cart Register */}
+        <div className="w-full lg:w-96 shrink-0 bg-[#121215] border border-[#27272a] rounded-2xl flex flex-col shadow-xl">
           {/* Cart Header */}
-          <div className="p-3.5 border-b border-[#1c2230] flex items-center justify-between bg-[#121622] rounded-t-xl">
+          <div className="p-4 border-b border-[#27272a] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <ShoppingCart className="w-4 h-4 text-emerald-400" />
-              <h3 className="text-sm font-bold text-white">Current Sale Order</h3>
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#1a2130] text-emerald-400 border border-[#242c3d]">
-                {cart.length}
-              </span>
+              <h3 className="text-sm font-semibold text-white">Current Order</h3>
+              <span className="text-xs text-zinc-400">({cart.length})</span>
             </div>
 
             {cart.length > 0 && (
               <button
                 onClick={clearCart}
-                className="text-[11px] text-slate-400 hover:text-rose-400 flex items-center gap-1 transition-colors"
+                className="text-xs text-zinc-400 hover:text-rose-400 flex items-center gap-1"
               >
                 <RotateCcw className="w-3 h-3" />
-                <span>Reset</span>
+                <span>Clear</span>
               </button>
             )}
           </div>
 
-          {/* Cart Items List */}
-          <div className="p-3 flex-1 overflow-y-auto max-h-[300px] divide-y divide-[#1c2230] space-y-2">
+          {/* Cart Items */}
+          <div className="p-4 flex-1 overflow-y-auto max-h-[340px] divide-y divide-zinc-800/60 space-y-3">
             {cart.length === 0 ? (
-              <div className="py-16 text-center text-slate-500 text-xs">
-                <ShoppingCart className="w-8 h-8 mx-auto text-slate-700 mb-2" />
-                Click products on the left or scan barcodes to add items.
+              <div className="py-16 text-center text-zinc-500 text-xs">
+                Select items from the left to start a sale.
               </div>
             ) : (
               cart.map((item) => {
                 const isOverStock = item.quantity > item.product.quantityOnHand;
 
                 return (
-                  <div key={item.product.id} className="pt-2 first:pt-0">
+                  <div key={item.product.id} className="pt-3 first:pt-0">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
-                        <div className="text-xs font-semibold text-white truncate">
+                        <div className="text-xs font-medium text-white truncate">
                           {item.product.name}
                         </div>
-                        <div className="flex items-center gap-2 mt-0.5 text-[10px] text-slate-400">
-                          <span>Stock: {item.product.quantityOnHand}</span>
+                        <div className="text-[11px] text-zinc-400 mt-0.5">
+                          {formatCurrency(item.unitPrice, currency)} each
                           {isOverStock && (
-                            <span className="text-rose-400 font-bold flex items-center gap-0.5">
-                              <AlertTriangle className="w-3 h-3" /> Insufficient stock!
+                            <span className="text-rose-400 ml-2 font-medium">
+                              (Only {item.product.quantityOnHand} available)
                             </span>
                           )}
                         </div>
@@ -454,64 +371,36 @@ export default function PosPage() {
 
                       <button
                         onClick={() => removeFromCart(item.product.id)}
-                        className="text-slate-500 hover:text-rose-400 p-1 transition-colors"
+                        className="text-zinc-500 hover:text-rose-400 p-1"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
 
-                    {/* Price, Stepper & Subtotal row */}
-                    <div className="flex items-center justify-between gap-2 mt-2">
-                      {/* Price input (editable if authorized) */}
-                      <div className="flex items-center gap-1">
-                        {canOverridePrice ? (
-                          <div className="flex items-center gap-1 bg-[#080a0f] border border-[#242c3d] rounded px-1.5 py-0.5">
-                            <span className="text-[10px] text-slate-500">{currency}</span>
-                            <input
-                              type="number"
-                              step="any"
-                              value={item.unitPrice}
-                              onChange={(e) => updatePrice(item.product.id, e.target.value)}
-                              className="w-14 bg-transparent text-xs text-white font-mono focus:outline-none"
-                            />
-                            {item.isPriceOverridden && (
-                              <span className="text-[9px] text-amber-400 font-bold">Adj</span>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-xs text-slate-300 font-mono">
-                            {formatCurrency(item.unitPrice, currency)}
-                          </span>
-                        )}
-                      </div>
-
+                    <div className="flex items-center justify-between mt-2">
                       {/* Quantity Stepper */}
-                      <div className="flex items-center border border-[#242c3d] rounded-lg overflow-hidden bg-[#080a0f]">
+                      <div className="flex items-center border border-zinc-700 rounded-lg overflow-hidden bg-zinc-900">
                         <button
                           type="button"
-                          onClick={() => updateQuantity(item.product.id, -1)}
-                          className="px-2 py-1 text-slate-400 hover:text-white hover:bg-[#1a2130]"
+                          onClick={() => updateQty(item.product.id, -1)}
+                          className="px-2.5 py-1 text-zinc-400 hover:text-white"
                         >
                           <Minus className="w-3 h-3" />
                         </button>
-                        <input
-                          type="number"
-                          step="any"
-                          value={item.quantity}
-                          onChange={(e) => setExactQuantity(item.product.id, e.target.value)}
-                          className="w-10 text-center bg-transparent text-xs font-semibold text-white focus:outline-none"
-                        />
+                        <span className="px-2 text-xs font-semibold text-white">
+                          {item.quantity}
+                        </span>
                         <button
                           type="button"
-                          onClick={() => updateQuantity(item.product.id, 1)}
-                          className="px-2 py-1 text-slate-400 hover:text-white hover:bg-[#1a2130]"
+                          onClick={() => updateQty(item.product.id, 1)}
+                          className="px-2.5 py-1 text-zinc-400 hover:text-white"
                         >
                           <Plus className="w-3 h-3" />
                         </button>
                       </div>
 
                       {/* Line Subtotal */}
-                      <div className="text-right font-bold text-xs text-white">
+                      <div className="text-xs font-semibold text-zinc-100">
                         {formatCurrency(item.quantity * item.unitPrice, currency)}
                       </div>
                     </div>
@@ -521,8 +410,8 @@ export default function PosPage() {
             )}
           </div>
 
-          {/* Checkout Controls Form */}
-          <form onSubmit={handleCheckout} className="p-3.5 border-t border-[#1c2230] bg-[#121622] space-y-3">
+          {/* Checkout Controls */}
+          <form onSubmit={handleCheckout} className="p-4 border-t border-[#27272a] bg-[#141417] rounded-b-2xl space-y-3">
             {errorMessage && (
               <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 flex items-start gap-2 text-xs text-rose-300">
                 <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400 mt-0.5" />
@@ -530,167 +419,101 @@ export default function PosPage() {
               </div>
             )}
 
-            {/* Discount selector (Percentage or Fixed) */}
-            <div>
-              <div className="flex items-center justify-between text-xs text-slate-300 mb-1">
-                <span>Discount</span>
-                <div className="flex gap-1 text-[11px]">
-                  {(["NONE", "FIXED", "PERCENT"] as const).map((type) => (
-                    <button
-                      key={type}
-                      type="button"
-                      onClick={() => {
-                        setDiscountType(type);
-                        if (type === "NONE") setDiscountValue("");
-                      }}
-                      className={`px-2 py-0.5 rounded ${
-                        discountType === type
-                          ? "bg-emerald-600 text-white font-bold"
-                          : "bg-[#182030] text-slate-400 hover:bg-[#20283c]"
-                      }`}
-                    >
-                      {type === "NONE" ? "0%" : type === "FIXED" ? `${currency} Flat` : "% Off"}
-                    </button>
-                  ))}
-                </div>
-              </div>
+            {/* Optional Discount Toggle */}
+            <div className="flex items-center justify-between text-xs">
+              <button
+                type="button"
+                onClick={() => setShowExtras(!showExtras)}
+                className="text-zinc-400 hover:text-zinc-200 flex items-center gap-1 text-[11px]"
+              >
+                <Tag className="w-3 h-3" />
+                <span>{showExtras ? "Hide options" : "+ Add discount / note"}</span>
+              </button>
 
-              {discountType !== "NONE" && (
-                <div className="relative mt-1">
+              {discount > 0 && (
+                <span className="text-xs text-rose-400 font-medium">
+                  -{formatCurrency(discount, currency)}
+                </span>
+              )}
+            </div>
+
+            {showExtras && (
+              <div className="p-3 bg-zinc-900/60 rounded-xl space-y-2 border border-zinc-800 text-xs animate-in fade-in">
+                <div>
+                  <label className="block text-[11px] text-zinc-400 mb-1">
+                    Discount Amount ({currency})
+                  </label>
                   <input
                     type="number"
                     step="any"
                     min="0"
-                    placeholder={discountType === "PERCENT" ? "e.g. 10%" : "e.g. 150"}
-                    value={discountValue}
-                    onChange={(e) => setDiscountValue(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-[#080a0f] border border-[#242c3d] rounded-lg text-xs text-white focus:outline-none focus:border-emerald-500"
+                    placeholder="e.g. 50"
+                    value={discountAmount}
+                    onChange={(e) => setDiscountAmount(e.target.value)}
+                    className="w-full px-2.5 py-1.5 bg-[#09090b] border border-zinc-700 rounded-lg text-white text-xs focus:outline-none"
                   />
-                  <div className="absolute inset-y-0 right-2 flex items-center text-xs text-rose-400 font-semibold pointer-events-none">
-                    -{formatCurrency(totalDiscount, currency)}
-                  </div>
                 </div>
-              )}
-            </div>
 
-            {/* Payment Method Selector (Manual Internal Record) */}
-            <div>
-              <div className="flex items-center justify-between text-xs text-slate-300 mb-1">
-                <span>Payment Settlement (Manual Record)</span>
-                <span className="text-[10px] text-slate-500 font-mono">No gateway needed</span>
-              </div>
-              <div className="grid grid-cols-4 gap-1.5 text-xs">
-                {(["CASH", "CARD", "BANK_TRANSFER", "OTHER"] as const).map((method) => (
-                  <button
-                    key={method}
-                    type="button"
-                    onClick={() => setPaymentMethod(method)}
-                    className={`py-1.5 px-1 rounded-lg font-medium text-center transition-all ${
-                      paymentMethod === method
-                        ? "bg-emerald-500/20 border border-emerald-500 text-emerald-300 font-bold"
-                        : "bg-[#161b26] border border-[#242c3d] text-slate-300 hover:bg-[#1c2230]"
-                    }`}
-                  >
-                    {method === "BANK_TRANSFER" ? "Bank" : method === "CARD" ? "Card (Manual)" : method}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Cash Tendered & Change */}
-            {paymentMethod === "CASH" && (
-              <div className="grid grid-cols-2 gap-2 text-xs">
                 <div>
-                  <label className="block text-[11px] text-slate-400 mb-1">Cash Received</label>
+                  <label className="block text-[11px] text-zinc-400 mb-1">
+                    Sale Note (Optional)
+                  </label>
                   <input
-                    type="number"
-                    step="any"
-                    value={amountPaid}
-                    onChange={(e) => setAmountPaid(e.target.value)}
-                    placeholder={netTotal > 0 ? String(netTotal) : "0"}
-                    className="w-full px-2.5 py-1.5 bg-[#080a0f] border border-[#242c3d] rounded-lg text-white font-mono focus:outline-none focus:border-emerald-500"
+                    type="text"
+                    placeholder="e.g. Regular customer"
+                    value={saleNotes}
+                    onChange={(e) => setSaleNotes(e.target.value)}
+                    className="w-full px-2.5 py-1.5 bg-[#09090b] border border-zinc-700 rounded-lg text-white text-xs focus:outline-none"
                   />
-                </div>
-                <div className="flex flex-col justify-end">
-                  <div className="text-[11px] text-slate-400">Change Due</div>
-                  <div className="text-sm font-bold text-emerald-400 font-mono py-1.5">
-                    {formatCurrency(changeDue, currency)}
-                  </div>
                 </div>
               </div>
             )}
 
-            {/* Negative Stock Manager Override Checkbox */}
-            {hasStockDeficit && (
-              <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-                  <span className="text-xs font-semibold text-amber-300">
-                    Stock Warning: Items exceed stock
-                  </span>
+            {/* Insufficient Stock Warning */}
+            {hasDeficit && (
+              <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300">
+                <div className="font-semibold flex items-center gap-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5" />
+                  <span>Some items exceed available stock.</span>
                 </div>
                 {canOverrideStock ? (
-                  <>
-                    <label className="flex items-center gap-2 text-xs text-slate-200 cursor-pointer pt-1">
-                      <input
-                        type="checkbox"
-                        checked={managerOverride}
-                        onChange={(e) => setManagerOverride(e.target.checked)}
-                        className="rounded border-slate-700 text-emerald-600 focus:ring-0"
-                      />
-                      <span>Authorize sale override as Store Manager</span>
-                    </label>
-                    {managerOverride && (
-                      <input
-                        type="text"
-                        placeholder="Manager note (e.g. stock arrived, uncounted)"
-                        value={managerOverrideNote}
-                        onChange={(e) => setManagerOverrideNote(e.target.value)}
-                        className="w-full px-2 py-1 text-xs bg-[#080a0f] border border-amber-500/40 rounded text-white"
-                      />
-                    )}
-                  </>
+                  <label className="flex items-center gap-2 mt-2 cursor-pointer text-zinc-200">
+                    <input
+                      type="checkbox"
+                      checked={managerOverride}
+                      onChange={(e) => setManagerOverride(e.target.checked)}
+                      className="rounded border-zinc-700 text-emerald-500"
+                    />
+                    <span>Authorize override as Manager</span>
+                  </label>
                 ) : (
-                  <div className="text-[11px] text-slate-400 flex items-center gap-1">
-                    <Lock className="w-3 h-3 text-slate-500" />
-                    Manager authorization required to proceed with negative stock.
-                  </div>
+                  <p className="text-[11px] text-zinc-400 mt-1">
+                    Ask store manager to authorize sale.
+                  </p>
                 )}
               </div>
             )}
 
-            {/* Totals Summary */}
-            <div className="pt-2 border-t border-[#1c2230] space-y-1 text-xs">
-              <div className="flex justify-between text-slate-400">
-                <span>Subtotal:</span>
-                <span>{formatCurrency(cartSubtotal, currency)}</span>
-              </div>
-              {totalDiscount > 0 && (
-                <div className="flex justify-between text-rose-400">
-                  <span>Discount:</span>
-                  <span>-{formatCurrency(totalDiscount, currency)}</span>
-                </div>
-              )}
-              <div className="flex justify-between text-base font-bold text-white pt-1">
-                <span>Net Total:</span>
-                <span className="text-emerald-400 text-lg">
-                  {formatCurrency(netTotal, currency)}
-                </span>
-              </div>
+            {/* Total Display */}
+            <div className="pt-2 border-t border-zinc-800 flex items-center justify-between">
+              <span className="text-xs text-zinc-400">Total to Pay</span>
+              <span className="text-xl font-bold text-white">
+                {formatCurrency(netTotal, currency)}
+              </span>
             </div>
 
-            {/* Submit Button */}
+            {/* Big Complete Button */}
             <button
               type="submit"
-              disabled={submitting || cart.length === 0 || (hasStockDeficit && !managerOverride)}
-              className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold rounded-lg text-sm shadow-lg shadow-emerald-950/40 transition-all flex items-center justify-center gap-2"
+              disabled={submitting || cart.length === 0 || (hasDeficit && !managerOverride)}
+              className="w-full py-3 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-black font-semibold rounded-xl text-sm transition-all flex items-center justify-center gap-2 shadow-sm"
             >
               {submitting ? (
-                <span>Deducting Stock & Saving...</span>
+                <span>Recording Sale...</span>
               ) : (
                 <>
-                  <CheckCircle className="w-4 h-4" />
-                  <span>Confirm & Deduct Stock ({formatCurrency(netTotal, currency)})</span>
+                  <Check className="w-4 h-4 stroke-[2.5]" />
+                  <span>Complete Sale</span>
                 </>
               )}
             </button>
@@ -698,7 +521,7 @@ export default function PosPage() {
         </div>
       </main>
 
-      {/* Completed Sale Receipt Modal */}
+      {/* Receipt Modal */}
       {completedSale && (
         <ReceiptModal
           sale={completedSale}
@@ -711,4 +534,3 @@ export default function PosPage() {
     </div>
   );
 }
-

@@ -27,9 +27,9 @@ export default function ReceiptModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-[#0f131c] border border-[#242c3d] rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+      <div className="bg-[#121215] border border-[#27272a] rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
         {/* Modal Top Bar */}
-        <div className="p-4 border-b border-[#1c2230] flex items-center justify-between bg-[#121622]">
+        <div className="p-4 border-b border-[#27272a] flex items-center justify-between">
           <div className="flex items-center gap-2">
             <CheckCircle className="w-4 h-4 text-emerald-400" />
             <span className="text-sm font-semibold text-white">Sale Receipt</span>
@@ -37,14 +37,14 @@ export default function ReceiptModal({
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrint}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold shadow-sm transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-200 hover:bg-white text-black rounded-lg text-xs font-semibold shadow-sm transition-colors"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Print</span>
             </button>
             <button
               onClick={onClose}
-              className="p-1.5 text-slate-400 hover:text-white hover:bg-[#1a2130] rounded-lg transition-colors"
+              className="p-1.5 text-zinc-400 hover:text-white rounded-lg transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -52,7 +52,7 @@ export default function ReceiptModal({
         </div>
 
         {/* Printable Receipt Paper Container */}
-        <div className="p-6 overflow-y-auto flex-1 flex justify-center bg-[#07080a]">
+        <div className="p-6 overflow-y-auto flex-1 flex justify-center bg-[#09090b]">
           <div
             id="printable-receipt"
             className="w-full max-w-sm bg-white text-black p-5 rounded-lg shadow-md font-mono text-xs leading-relaxed"
@@ -173,12 +173,12 @@ export default function ReceiptModal({
         </div>
 
         {/* Modal Bottom Close */}
-        <div className="p-3 border-t border-[#1c2230] bg-[#121622] flex justify-end">
+        <div className="p-3 border-t border-[#27272a] bg-[#121215] flex justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-1.5 bg-[#1a2130] hover:bg-[#242c3d] text-slate-200 rounded-lg text-xs font-semibold transition-colors"
+            className="px-4 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-lg text-xs font-semibold transition-colors"
           >
-            Done / Close
+            Close
           </button>
         </div>
       </div>

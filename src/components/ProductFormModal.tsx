@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { X, Package, AlertCircle } from "lucide-react";
 
 interface ProductFormModalProps {
-  product?: any | null; // if editing
+  product?: any | null;
   categories: any[];
   currency: string;
   onClose: () => void;
@@ -37,8 +37,6 @@ export default function ProductFormModal({
     product ? String(product.lowStockThreshold) : "5"
   );
   const [supplier, setSupplier] = useState(product?.supplier || "");
-  const [notes, setNotes] = useState(product?.notes || "");
-  const [isArchived, setIsArchived] = useState(Boolean(product?.isArchived));
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,7 +57,7 @@ export default function ProductFormModal({
     }
 
     if (!categoryId) {
-      setError("Category is required.");
+      setError("Please select a category.");
       return;
     }
 
@@ -76,8 +74,7 @@ export default function ProductFormModal({
 
     try {
       if (isEditing) {
-        // Update product metadata (cost price, sell price, details)
-        const payload: any = {
+        const payload = {
           name: name.trim(),
           sku: sku.trim() || null,
           barcode: barcode.trim() || null,
@@ -86,8 +83,6 @@ export default function ProductFormModal({
           sellingPrice: sellPriceNum,
           lowStockThreshold: thresholdNum,
           supplier: supplier.trim() || null,
-          notes: notes.trim() || null,
-          isArchived,
         };
 
         const res = await fetch(`/api/inventory/${product.id}`, {
@@ -96,13 +91,12 @@ export default function ProductFormModal({
           body: JSON.stringify(payload),
         });
 
-        const data = await res.json();
         if (!res.ok) {
-          setError(data.error || "Failed to update product");
+          const d = await res.json();
+          setError(d.error || "Failed to update item");
           return;
         }
       } else {
-        // Create new product
         const qtyNum = parseFloat(quantityOnHand) || 0;
         const payload = {
           name: name.trim(),
@@ -114,7 +108,6 @@ export default function ProductFormModal({
           sellingPrice: sellPriceNum,
           lowStockThreshold: thresholdNum,
           supplier: supplier.trim() || null,
-          notes: notes.trim() || null,
         };
 
         const res = await fetch("/api/inventory", {
@@ -123,74 +116,65 @@ export default function ProductFormModal({
           body: JSON.stringify(payload),
         });
 
-        const data = await res.json();
         if (!res.ok) {
-          setError(data.error || "Failed to create product");
+          const d = await res.json();
+          setError(d.error || "Failed to add item");
           return;
         }
       }
 
       onSuccess();
     } catch {
-      setError("Network error while saving product details.");
+      setError("Network error");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-[#0f131c] border border-[#242c3d] rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
+      <div className="bg-[#121215] border border-[#27272a] rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col">
         {/* Header */}
-        <div className="p-4 border-b border-[#1c2230] flex items-center justify-between bg-[#121622]">
-          <div className="flex items-center gap-2">
-            <Package className="w-5 h-5 text-emerald-400" />
-            <h3 className="text-sm font-bold text-white">
-              {isEditing ? `Edit Product: ${product.name}` : "Add New Stock Item"}
-            </h3>
-          </div>
+        <div className="p-4 border-b border-[#27272a] flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-white">
+            {isEditing ? `Edit Item: ${product.name}` : "Add New Stock Item"}
+          </h3>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white hover:bg-[#1a2130] rounded-lg transition-colors"
+            className="text-zinc-400 hover:text-white p-1"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto flex-1">
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="p-5 space-y-3.5 text-xs">
           {error && (
-            <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 flex items-start gap-2.5 text-xs text-rose-300">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400 mt-0.5" />
-              <span>{error}</span>
+            <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300">
+              {error}
             </div>
           )}
 
-          {/* Product Name */}
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">
-              Product Name *
-            </label>
+            <label className="block text-zinc-400 mb-1">Product Name *</label>
             <input
               type="text"
               required
+              autoFocus
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Ceylon Tea 200g, Sunlight Soap 115g"
-              className="w-full px-3 py-2 bg-[#080a0f] border border-[#242c3d] rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500"
+              placeholder="e.g. Ceylon Tea 200g"
+              className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-emerald-500"
             />
           </div>
 
-          {/* Category & Low Stock Threshold */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
-                Category *
-              </label>
+              <label className="block text-zinc-400 mb-1">Category *</label>
               <select
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full px-3 py-2 bg-[#080a0f] border border-[#242c3d] rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none"
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -201,71 +185,20 @@ export default function ProductFormModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
-                Low-Stock Alert Threshold *
-              </label>
+              <label className="block text-zinc-400 mb-1">Low-Stock Alert Level</label>
               <input
                 type="number"
                 min="0"
-                required
                 value={lowStockThreshold}
                 onChange={(e) => setLowStockThreshold(e.target.value)}
-                className="w-full px-3 py-2 bg-[#080a0f] border border-[#242c3d] rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none"
               />
             </div>
           </div>
 
-          {/* SKU & Barcode */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
-                SKU (Stock Keeping Unit)
-              </label>
-              <input
-                type="text"
-                value={sku}
-                onChange={(e) => setSku(e.target.value)}
-                placeholder="e.g. TEA-200G"
-                className="w-full px-3 py-2 bg-[#080a0f] border border-[#242c3d] rounded-lg text-sm text-white font-mono focus:outline-none focus:border-emerald-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
-                Barcode / EAN (Optional)
-              </label>
-              <input
-                type="text"
-                value={barcode}
-                onChange={(e) => setBarcode(e.target.value)}
-                placeholder="e.g. 4791024000084"
-                className="w-full px-3 py-2 bg-[#080a0f] border border-[#242c3d] rounded-lg text-sm text-white font-mono focus:outline-none focus:border-emerald-500"
-              />
-            </div>
-          </div>
-
-          {/* Pricing: Purchase Cost & Selling Price */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
-                Purchase Cost ({currency})
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                required
-                value={costPrice}
-                onChange={(e) => setCostPrice(e.target.value)}
-                placeholder="400.00"
-                className="w-full px-3 py-2 bg-[#080a0f] border border-[#242c3d] rounded-lg text-sm text-white font-mono focus:outline-none focus:border-emerald-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
-                Retail Selling Price ({currency}) *
-              </label>
+              <label className="block text-zinc-400 mb-1">Selling Price ({currency}) *</label>
               <input
                 type="number"
                 step="0.01"
@@ -273,99 +206,80 @@ export default function ProductFormModal({
                 required
                 value={sellingPrice}
                 onChange={(e) => setSellingPrice(e.target.value)}
-                placeholder="500.00"
-                className="w-full px-3 py-2 bg-[#080a0f] border border-[#242c3d] rounded-lg text-sm text-white font-mono focus:outline-none focus:border-emerald-500"
+                placeholder="450.00"
+                className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white font-semibold text-emerald-400 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
-                {isEditing ? "Stock on Hand" : "Initial Stock Quantity"}
+              <label className="block text-zinc-400 mb-1">Purchase Cost ({currency})</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                value={costPrice}
+                onChange={(e) => setCostPrice(e.target.value)}
+                placeholder="380.00"
+                className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-zinc-400 mb-1">
+                {isEditing ? "Current Stock (Use Restock to change)" : "Initial Stock Quantity"}
               </label>
               <input
                 type="number"
                 step="any"
-                disabled={isEditing} // edits to stock must go through StockAdjustment to preserve audit history!
+                disabled={isEditing}
                 value={quantityOnHand}
                 onChange={(e) => setQuantityOnHand(e.target.value)}
-                className={`w-full px-3 py-2 bg-[#080a0f] border border-[#242c3d] rounded-lg text-sm text-white focus:outline-none ${
-                  isEditing ? "opacity-60 cursor-not-allowed" : "focus:border-emerald-500"
+                className={`w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white ${
+                  isEditing ? "opacity-40 cursor-not-allowed" : "focus:outline-none"
                 }`}
               />
-              {isEditing && (
-                <div className="text-[10px] text-slate-400 mt-0.5">
-                  Use &apos;Restock&apos; button to adjust existing stock.
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Supplier & Notes */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
-                Supplier (Optional)
-              </label>
-              <input
-                type="text"
-                value={supplier}
-                onChange={(e) => setSupplier(e.target.value)}
-                placeholder="e.g. Ceylon Cold Stores PLC"
-                className="w-full px-3 py-2 bg-[#080a0f] border border-[#242c3d] rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500"
-              />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
-                Notes / Shelf Location (Optional)
-              </label>
+              <label className="block text-zinc-400 mb-1">Barcode / SKU (Optional)</label>
               <input
                 type="text"
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="e.g. Aisle 2, Top Shelf"
-                className="w-full px-3 py-2 bg-[#080a0f] border border-[#242c3d] rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500"
+                value={barcode}
+                onChange={(e) => setBarcode(e.target.value)}
+                placeholder="Scan or type code"
+                className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none font-mono"
               />
             </div>
           </div>
 
-          {/* Archived Toggle */}
-          {isEditing && (
-            <div className="p-3 rounded-lg bg-[#141926] border border-[#242c3d] flex items-center justify-between">
-              <div>
-                <div className="text-xs font-semibold text-white">Archive Product</div>
-                <div className="text-[10px] text-slate-400">
-                  Archived products are hidden from the POS register but preserved in sales history.
-                </div>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={isArchived}
-                  onChange={(e) => setIsArchived(e.target.checked)}
-                  className="sr-only peer"
-                />
-                <div className="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-rose-600" />
-              </label>
-            </div>
-          )}
+          <div>
+            <label className="block text-zinc-400 mb-1">Supplier Name (Optional)</label>
+            <input
+              type="text"
+              value={supplier}
+              onChange={(e) => setSupplier(e.target.value)}
+              placeholder="e.g. Ceylon Cold Stores"
+              className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none"
+            />
+          </div>
 
-          {/* Actions */}
-          <div className="pt-2 flex items-center justify-end gap-2.5">
+          <div className="pt-2 flex justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-4 py-2 bg-[#161b26] hover:bg-[#1e2434] text-slate-300 rounded-lg text-xs font-medium transition-colors"
+              className="px-4 py-2 bg-zinc-800 text-zinc-300 rounded-xl text-xs"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-md transition-all"
+              className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-black font-semibold rounded-xl text-xs"
             >
-              {loading ? "Saving..." : isEditing ? "Save Changes" : "Create Product"}
+              {loading ? "Saving..." : isEditing ? "Save Changes" : "Create Item"}
             </button>
           </div>
         </form>
@@ -373,4 +287,3 @@ export default function ProductFormModal({
     </div>
   );
 }
-

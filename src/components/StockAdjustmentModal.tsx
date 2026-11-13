@@ -44,11 +44,10 @@ export default function StockAdjustmentModal({
     }
 
     if (!reason.trim()) {
-      setError("Please enter a clear reason or explanation for this stock change.");
+      setError("Please enter a reason or note for this stock change.");
       return;
     }
 
-    // Determine sign: reductions for damage & expired, restock is positive, correction depends
     let signedChange = qtyNum;
     if (type === "ADJUSTMENT_DAMAGE" || type === "ADJUSTMENT_EXPIRED") {
       signedChange = -qtyNum;
@@ -84,7 +83,7 @@ export default function StockAdjustmentModal({
 
       onSuccess();
     } catch {
-      setError("Network error while submitting stock adjustment.");
+      setError("Network error updating stock.");
     } finally {
       setLoading(false);
     }
@@ -97,175 +96,119 @@ export default function StockAdjustmentModal({
     : product.quantityOnHand + numQty;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-[#0f131c] border border-[#242c3d] rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
+      <div className="bg-[#121215] border border-[#27272a] rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col">
         {/* Header */}
-        <div className="p-4 border-b border-[#1c2230] flex items-center justify-between bg-[#121622]">
-          <div className="flex items-center gap-2">
-            <PackageCheck className="w-5 h-5 text-emerald-400" />
-            <div>
-              <h3 className="text-sm font-bold text-white">Stock Adjustment & Restock</h3>
-              <p className="text-[11px] text-slate-400">{product.name}</p>
-            </div>
+        <div className="p-4 border-b border-[#27272a] flex items-center justify-between">
+          <div>
+            <h3 className="text-sm font-semibold text-white">Stock Adjustment</h3>
+            <p className="text-xs text-zinc-400">{product.name}</p>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white hover:bg-[#1a2130] rounded-lg transition-colors"
+            className="text-zinc-400 hover:text-white p-1"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="p-5 space-y-4 text-xs">
           {error && (
-            <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 flex items-start gap-2.5 text-xs text-rose-300">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400 mt-0.5" />
-              <span>{error}</span>
+            <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300">
+              {error}
             </div>
           )}
 
-          {/* Current Stock Preview Card */}
-          <div className="p-3 rounded-xl bg-[#141926] border border-[#242c3d] flex items-center justify-between">
+          {/* Current & Projected Stock */}
+          <div className="p-3 rounded-xl bg-zinc-900 border border-zinc-800 flex justify-between">
             <div>
-              <div className="text-[11px] text-slate-400">Current Stock on Hand</div>
-              <div className="text-lg font-bold text-white">
-                {product.quantityOnHand}{" "}
-                <span className="text-xs font-normal text-slate-400">units</span>
-              </div>
+              <span className="text-zinc-500 text-[11px] block">Current Stock</span>
+              <span className="text-base font-bold text-white">{product.quantityOnHand} units</span>
             </div>
-
             <div className="text-right">
-              <div className="text-[11px] text-slate-400">After Adjustment</div>
-              <div
-                className={`text-lg font-bold ${
-                  projectedStock < 0 ? "text-rose-400" : "text-emerald-400"
-                }`}
-              >
-                {projectedStock}{" "}
-                <span className="text-xs font-normal text-slate-400">units</span>
-              </div>
+              <span className="text-zinc-500 text-[11px] block">After Change</span>
+              <span className={`text-base font-bold ${projectedStock < 0 ? "text-rose-400" : "text-emerald-400"}`}>
+                {projectedStock} units
+              </span>
             </div>
           </div>
 
-          {/* Movement Type */}
+          {/* Action Type */}
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
-              Adjustment Type
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <label className="block text-zinc-400 mb-1.5 font-medium">Type of Adjustment</label>
+            <div className="grid grid-cols-2 gap-1.5">
               {[
-                { id: "RESTOCK", label: "Restock (+)", desc: "New supplier delivery" },
-                { id: "ADJUSTMENT_DAMAGE", label: "Damaged (-)", desc: "Broken / spoiled" },
-                { id: "ADJUSTMENT_EXPIRED", label: "Expired (-)", desc: "Past expiry date" },
-                { id: "ADJUSTMENT_CORRECTION", label: "Stocktake Correction", desc: "Physical count audit" },
-                { id: "RETURN", label: "Customer Return (+)", desc: "Restocked item" },
+                { id: "RESTOCK", label: "Restock (+)" },
+                { id: "ADJUSTMENT_DAMAGE", label: "Damaged (-)" },
+                { id: "ADJUSTMENT_EXPIRED", label: "Expired (-)" },
+                { id: "ADJUSTMENT_CORRECTION", label: "Stock Count Correction" },
               ].map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
                   onClick={() => setType(opt.id as any)}
-                  className={`p-2 rounded-lg text-left border transition-all ${
+                  className={`p-2 rounded-xl text-left border transition-colors ${
                     type === opt.id
-                      ? "bg-emerald-500/15 border-emerald-500/50 text-emerald-300"
-                      : "bg-[#121622] border-[#242c3d] text-slate-300 hover:bg-[#181e2e]"
+                      ? "bg-zinc-200 text-black font-semibold border-white"
+                      : "bg-[#141417] text-zinc-400 border-zinc-800 hover:text-white"
                   }`}
                 >
-                  <div className="text-xs font-semibold">{opt.label}</div>
-                  <div className="text-[10px] text-slate-400">{opt.desc}</div>
+                  {opt.label}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Quantity & Unit Cost */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                Quantity {isDeduction ? "to Deduct" : "to Add"} *
-              </label>
-              <input
-                type="number"
-                step="any"
-                min="0.01"
-                required
-                value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
-                placeholder="e.g. 10"
-                className="w-full px-3 py-2 bg-[#080a0f] border border-[#242c3d] rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500"
-              />
-            </div>
-
-            {type === "RESTOCK" && canViewCostPrice && (
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  New Purchase Unit Cost ({currency})
-                </label>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  value={unitCost}
-                  onChange={(e) => setUnitCost(e.target.value)}
-                  placeholder="e.g. 450.00"
-                  className="w-full px-3 py-2 bg-[#080a0f] border border-[#242c3d] rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500"
-                />
-              </div>
-            )}
+          {/* Quantity */}
+          <div>
+            <label className="block text-zinc-400 mb-1 font-medium">
+              Quantity {isDeduction ? "to Deduct" : "to Add"} *
+            </label>
+            <input
+              type="number"
+              step="any"
+              min="0.01"
+              required
+              autoFocus
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+              placeholder="e.g. 10"
+              className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-emerald-500"
+            />
           </div>
 
-          {/* Reference & Reason */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                Reference / Invoice # (Optional)
-              </label>
-              <input
-                type="text"
-                value={reference}
-                onChange={(e) => setReference(e.target.value)}
-                placeholder="e.g. PO-102 or BILL-441"
-                className="w-full px-3 py-2 bg-[#080a0f] border border-[#242c3d] rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                Reason / Note (Required for Audit) *
-              </label>
-              <input
-                type="text"
-                required
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder="e.g. Weekly restock from Unilever"
-                className="w-full px-3 py-2 bg-[#080a0f] border border-[#242c3d] rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500"
-              />
-            </div>
+          {/* Reason */}
+          <div>
+            <label className="block text-zinc-400 mb-1 font-medium">
+              Reason / Delivery Note *
+            </label>
+            <input
+              type="text"
+              required
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="e.g. Arrived from supplier / damaged pack"
+              className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-xs focus:outline-none focus:border-emerald-500"
+            />
           </div>
 
-          {/* Confirmation Notice */}
-          <div className="p-3 rounded-lg bg-[#141926] border border-[#242c3d] text-[11px] text-slate-400">
-            Stock movements are permanently recorded with your account timestamp. Inventory history is never overwritten.
-          </div>
-
-          {/* Modal Actions */}
-          <div className="pt-2 flex items-center justify-end gap-2.5">
+          {/* Actions */}
+          <div className="pt-2 flex justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-4 py-2 bg-[#161b26] hover:bg-[#1e2434] text-slate-300 rounded-lg text-xs font-medium transition-colors"
+              className="px-4 py-2 bg-zinc-800 text-zinc-300 rounded-xl text-xs"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-md transition-all flex items-center gap-1.5"
+              className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-black font-semibold rounded-xl text-xs"
             >
-              {loading ? "Recording..." : "Confirm & Save Stock"}
-              <ArrowRight className="w-3.5 h-3.5" />
+              {loading ? "Saving..." : "Save Stock Change"}
             </button>
           </div>
         </form>
@@ -273,4 +216,3 @@ export default function StockAdjustmentModal({
     </div>
   );
 }
-

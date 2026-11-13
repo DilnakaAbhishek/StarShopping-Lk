@@ -3,8 +3,14 @@
 @tailwind utilities;
 
 :root {
-  --background: #090b0e;
-  --foreground: #f1f5f9;
+  --background: #09090b;
+  --surface: #121215;
+  --surface-raised: #18181c;
+  --surface-hover: #222227;
+  --border: #27272a;
+  --border-subtle: #1f1f23;
+  --foreground: #fafafa;
+  --foreground-muted: #a1a1aa;
 }
 
 body {
@@ -15,23 +21,23 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom Scrollbars for dense tables */
+/* Modern minimal scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: #0c0e14;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #242c3d;
-  border-radius: 3px;
+  background: #27272a;
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #343e54;
+  background: #3f3f46;
 }
 
-/* Printable Thermal Receipt Styling */
+/* Print styles for thermal receipts */
 @media print {
   body * {
     visibility: hidden;
@@ -52,4 +58,3 @@ body {
     font-size: 12px;
   }
 }
-

@@ -7,451 +7,560 @@ import Navbar from "@/components/Navbar";
 import { formatCurrency, formatDate } from "@/lib/formatters";
 import {
   BarChart3,
-  Calendar,
+  Receipt,
+  DollarSign,
   Download,
   Printer,
-  TrendingUp,
-  DollarSign,
-  Package,
-  AlertTriangle,
+  Plus,
+  Eye,
   RefreshCw,
-  Receipt,
-  Layers,
-  ArrowRight,
+  X,
+  AlertCircle,
+  AlertOctagon,
 } from "lucide-react";
+import ReceiptModal from "@/components/ReceiptModal";
 
-export default function ReportsPage() {
+export default function FinancesAndReportsPage() {
   const { user, permissions, settings, loading: authLoading } = useAuth();
   const router = useRouter();
 
-  const [period, setPeriod] = useState<
-    "today" | "yesterday" | "this_week" | "this_month" | "last_30_days" | "custom"
-  >("today");
-  const [customStart, setCustomStart] = useState("");
-  const [customEnd, setCustomEnd] = useState("");
+  const [activeTab, setActiveTab] = useState<"pl" | "sales" | "expenses">("pl");
+  const [period, setPeriod] = useState<"today" | "yesterday" | "this_week" | "this_month">("today");
   const [reportData, setReportData] = useState<any | null>(null);
+  const [salesList, setSalesList] = useState<any[]>([]);
+  const [expensesList, setExpensesList] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchReport = useCallback(async () => {
+  // Modals
+  const [selectedReceiptSale, setSelectedReceiptSale] = useState<any | null>(null);
+  const [showExpenseModal, setShowExpenseModal] = useState(false);
+  const [expenseAmount, setExpenseAmount] = useState("");
+  const [expenseCategory, setExpenseCategory] = useState("SUPPLIES");
+  const [expenseNotes, setExpenseNotes] = useState("");
+  const [expenseLoading, setExpenseLoading] = useState(false);
+
+  // Void Sale Modal
+  const [voidingSale, setVoidingSale] = useState<any | null>(null);
+  const [voidReason, setVoidReason] = useState("");
+  const [voidLoading, setVoidLoading] = useState(false);
+
+  const currency = settings?.currency || "Rs.";
+  const canVoid = Boolean(permissions?.canVoidSale);
+  const canRecordExpense = Boolean(permissions?.canRecordExpenses);
+
+  const loadFinancialData = useCallback(async () => {
     try {
       setLoading(true);
-      const params = new URLSearchParams({ period });
-      if (period === "custom") {
-        if (customStart) params.set("startDate", customStart);
-        if (customEnd) params.set("endDate", customEnd);
-      }
+      const [repRes, salesRes, expRes] = await Promise.all([
+        fetch(`/api/reports/summary?period=${period}`).then((r) => r.json()),
+        fetch("/api/sales?limit=50").then((r) => r.json()),
+        fetch("/api/expenses?limit=50").then((r) => r.json()),
+      ]);
 
-      const res = await fetch(`/api/reports/summary?${params.toString()}`);
-      const data = await res.json();
-      if (data.summary) {
-        setReportData(data);
-      }
+      if (repRes.summary) setReportData(repRes);
+      if (salesRes.sales) setSalesList(salesRes.sales);
+      if (expRes.expenses) setExpensesList(expRes.expenses);
     } catch (err) {
-      console.error("Report fetch error:", err);
+      console.error("Finance fetch error:", err);
     } finally {
       setLoading(false);
     }
-  }, [period, customStart, customEnd]);
+  }, [period]);
 
   useEffect(() => {
     if (!authLoading && !user) {
       router.push("/login");
+    } else if (user && !permissions?.canViewFinancials) {
+      router.push("/");
     } else if (user) {
-      fetchReport();
+      loadFinancialData();
     }
-  }, [user, authLoading, router, fetchReport]);
+  }, [user, permissions, authLoading, router, loadFinancialData]);
 
-  const currency = settings?.currency || "Rs.";
+  const handleCreateExpense = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const amt = parseFloat(expenseAmount);
+    if (isNaN(amt) || amt <= 0) return;
+
+    setExpenseLoading(true);
+    try {
+      const res = await fetch("/api/expenses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: amt,
+          category: expenseCategory,
+          type: "EXPENSE",
+          paymentMethod: "CASH",
+          notes: expenseNotes.trim() || undefined,
+        }),
+      });
+
+      if (res.ok) {
+        setShowExpenseModal(false);
+        setExpenseAmount("");
+        setExpenseNotes("");
+        loadFinancialData();
+      }
+    } finally {
+      setExpenseLoading(false);
+    }
+  };
+
+  const handleVoidSale = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!voidReason.trim() || !voidingSale) return;
+
+    setVoidLoading(true);
+    try {
+      const res = await fetch(`/api/sales/${voidingSale.id}/void`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason: voidReason.trim() }),
+      });
+
+      if (res.ok) {
+        setVoidingSale(null);
+        setVoidReason("");
+        loadFinancialData();
+      }
+    } finally {
+      setVoidLoading(false);
+    }
+  };
+
   const summary = reportData?.summary;
-  const paymentMethods = reportData?.paymentMethods || {};
-  const expenseCategories = reportData?.expenseCategories || {};
-  const topProducts = reportData?.topProducts || [];
-  const inventoryStatus = reportData?.inventoryStatus;
 
   return (
-    <div className="min-h-screen bg-[#07080a] text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col">
       <Navbar />
 
-      <main className="max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6 flex-1">
+      <main className="max-w-6xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6 flex-1">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#1c2230]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
               <BarChart3 className="w-6 h-6 text-emerald-400" />
-              <span>Profit & Loss Financial Reports</span>
+              <span>Finances & Sales History</span>
             </h1>
-            <p className="text-xs text-slate-400 mt-1">
-              Historical purchase cost snapshots ensure past profit reports remain 100% accurate.
+            <p className="text-xs text-zinc-400 mt-0.5">
+              Review daily profit, past invoices, and record shop expenses.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
             <button
-              onClick={fetchReport}
-              title="Refresh Report Data"
-              className="p-2 bg-[#121622] hover:bg-[#1a2130] border border-[#242c3d] rounded-lg text-slate-300 transition-colors"
+              onClick={loadFinancialData}
+              title="Refresh"
+              className="p-2 rounded-lg bg-[#141417] hover:bg-zinc-800 border border-[#27272a] text-zinc-400 hover:text-white transition-colors"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-            </button>
-
-            <button
-              onClick={() => window.print()}
-              className="flex items-center gap-1.5 px-3 py-2 bg-[#141926] hover:bg-[#1c2232] border border-[#242c3d] text-slate-200 rounded-lg text-xs font-semibold transition-colors"
-            >
-              <Printer className="w-3.5 h-3.5 text-slate-400" />
-              <span>Print Statement</span>
             </button>
 
             <a
               href="/api/reports/export?type=sales"
               download
-              className="flex items-center gap-1.5 px-3 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 rounded-lg text-xs font-semibold transition-colors"
+              className="flex items-center gap-1.5 px-3 py-2 bg-[#141417] hover:bg-zinc-800 border border-[#27272a] text-zinc-200 rounded-xl text-xs font-medium transition-colors"
             >
-              <Download className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Export Sales CSV</span>
+              <Download className="w-3.5 h-3.5 text-zinc-400" />
+              <span>Export CSV</span>
             </a>
           </div>
         </div>
 
-        {/* Date Period Filter Tabs */}
-        <div className="bg-[#0f131c] border border-[#1c2230] rounded-xl p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 overflow-x-auto text-xs pb-1 md:pb-0">
-            {[
-              { id: "today", label: "Today (End of Day)" },
-              { id: "yesterday", label: "Yesterday" },
-              { id: "this_week", label: "This Week" },
-              { id: "this_month", label: "This Month" },
-              { id: "last_30_days", label: "Last 30 Days" },
-              { id: "custom", label: "Custom Range" },
-            ].map((p) => (
-              <button
-                key={p.id}
-                onClick={() => setPeriod(p.id as any)}
-                className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors ${
-                  period === p.id
-                    ? "bg-emerald-600 text-white font-bold"
-                    : "bg-[#141926] text-slate-300 hover:bg-[#1a2130] border border-[#242c3d]"
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-
-          {period === "custom" && (
-            <div className="flex items-center gap-2 text-xs text-slate-400">
-              <input
-                type="date"
-                value={customStart}
-                onChange={(e) => setCustomStart(e.target.value)}
-                className="px-2 py-1.5 bg-[#080a0f] border border-[#242c3d] rounded-lg text-xs text-white"
-              />
-              <span>to</span>
-              <input
-                type="date"
-                value={customEnd}
-                onChange={(e) => setCustomEnd(e.target.value)}
-                className="px-2 py-1.5 bg-[#080a0f] border border-[#242c3d] rounded-lg text-xs text-white"
-              />
-              <button
-                onClick={fetchReport}
-                className="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-semibold"
-              >
-                Apply
-              </button>
-            </div>
-          )}
+        {/* 3 Unified Tabs */}
+        <div className="flex items-center gap-2 border-b border-zinc-800 pb-3">
+          <button
+            onClick={() => setActiveTab("pl")}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              activeTab === "pl"
+                ? "bg-zinc-200 text-black"
+                : "text-zinc-400 hover:text-white"
+            }`}
+          >
+            Profit & Loss Summary
+          </button>
+          <button
+            onClick={() => setActiveTab("sales")}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              activeTab === "sales"
+                ? "bg-zinc-200 text-black"
+                : "text-zinc-400 hover:text-white"
+            }`}
+          >
+            Sales Invoices ({salesList.length})
+          </button>
+          <button
+            onClick={() => setActiveTab("expenses")}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              activeTab === "expenses"
+                ? "bg-zinc-200 text-black"
+                : "text-zinc-400 hover:text-white"
+            }`}
+          >
+            Shop Expenses ({expensesList.length})
+          </button>
         </div>
 
-        {/* Incomplete Cost Warning Banner (if applicable) */}
-        {summary?.hasEstimatedCosts && (
-          <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-3 text-xs text-amber-300">
-            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-            <div>
-              <span className="font-bold">Notice regarding Estimated Cost Data:</span>{" "}
-              {summary.estimatedCostLineItemsCount} sale item(s) in this period had zero or unrecorded purchase costs when sold. Gross profit for those items has been computed using estimated cost data.
+        {/* TAB 1: P&L Statement */}
+        {activeTab === "pl" && (
+          <div className="space-y-6">
+            {/* Period selector */}
+            <div className="flex items-center gap-2">
+              {[
+                { id: "today", label: "Today" },
+                { id: "yesterday", label: "Yesterday" },
+                { id: "this_week", label: "This Week" },
+                { id: "this_month", label: "This Month" },
+              ].map((p) => (
+                <button
+                  key={p.id}
+                  onClick={() => setPeriod(p.id as any)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                    period === p.id
+                      ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold"
+                      : "bg-[#141417] text-zinc-400 hover:text-white border border-[#27272a]"
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
             </div>
-          </div>
-        )}
 
-        {/* Top High-Level Metrics */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-4 rounded-xl bg-[#0f131c] border border-[#1c2230]">
-            <div className="text-xs text-slate-400">Sales Revenue (Net)</div>
-            <div className="text-2xl font-bold text-white mt-1">
-              {formatCurrency(summary?.salesRevenue, currency)}
-            </div>
-            <div className="text-[11px] text-slate-400 mt-1">
-              {summary?.completedSalesCount || 0} completed invoices
-            </div>
-          </div>
-
-          <div className="p-4 rounded-xl bg-[#0f131c] border border-[#1c2230]">
-            <div className="text-xs text-slate-400">Cost of Goods Sold (COGS)</div>
-            <div className="text-2xl font-bold text-slate-300 mt-1">
-              {formatCurrency(summary?.cogs, currency)}
-            </div>
-            <div className="text-[11px] text-slate-400 mt-1">
-              Recorded inventory purchase cost
-            </div>
-          </div>
-
-          <div className="p-4 rounded-xl bg-[#0f131c] border border-[#1c2230]">
-            <div className="text-xs text-slate-400">Gross Profit</div>
-            <div className="text-2xl font-bold text-emerald-400 mt-1">
-              {formatCurrency(summary?.grossProfit, currency)}
-            </div>
-            <div className="text-[11px] text-emerald-400/80 font-medium mt-1">
-              Gross Margin: {summary?.grossMarginPercent?.toFixed(1) || 0}%
-            </div>
-          </div>
-
-          <div className="p-4 rounded-xl bg-[#0f131c] border border-[#1c2230]">
-            <div className="text-xs text-slate-400">Net Business Profit</div>
-            <div
-              className={`text-2xl font-bold mt-1 ${
-                summary?.netProfit >= 0 ? "text-emerald-400" : "text-rose-400"
-              }`}
-            >
-              {formatCurrency(summary?.netProfit, currency)}
-            </div>
-            <div className="text-[11px] text-slate-400 mt-1">
-              After {formatCurrency(summary?.operatingExpenses, currency)} expenses
-            </div>
-          </div>
-        </div>
-
-        {/* The Formal Profit & Loss Statement Table */}
-        <div className="bg-[#0f131c] border border-[#1c2230] rounded-xl overflow-hidden shadow-xl">
-          <div className="p-4 border-b border-[#1c2230] bg-[#121622] flex items-center justify-between">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Receipt className="w-4 h-4 text-emerald-400" />
-              <span>Statement of Profit and Loss</span>
-            </h3>
-            <span className="text-xs text-slate-400 font-mono">
-              Period: {formatDate(reportData?.startDate, false)} to {formatDate(reportData?.endDate, false)}
-            </span>
-          </div>
-
-          <div className="p-5 font-mono text-xs space-y-3">
-            {/* Revenue Section */}
-            <div className="space-y-1.5">
-              <div className="text-slate-400 uppercase tracking-wider text-[11px] font-bold border-b border-[#1c2230] pb-1">
-                1. REVENUE
+            {/* Top Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="p-5 rounded-2xl bg-[#121215] border border-[#27272a]">
+                <div className="text-xs text-zinc-400">Total Revenue (Sales)</div>
+                <div className="text-2xl font-bold text-white mt-1">
+                  {formatCurrency(summary?.salesRevenue || 0, currency)}
+                </div>
+                <div className="text-xs text-zinc-500 mt-1">
+                  {summary?.completedSalesCount || 0} sales completed
+                </div>
               </div>
-              <div className="flex justify-between text-slate-300">
-                <span>Gross Sales Subtotal</span>
-                <span>{formatCurrency(summary?.grossSalesSubtotal, currency)}</span>
+
+              <div className="p-5 rounded-2xl bg-[#121215] border border-[#27272a]">
+                <div className="text-xs text-zinc-400">Gross Profit (After Stock Cost)</div>
+                <div className="text-2xl font-bold text-emerald-400 mt-1">
+                  {formatCurrency(summary?.grossProfit || 0, currency)}
+                </div>
+                <div className="text-xs text-zinc-500 mt-1">
+                  Margin: {summary?.grossMarginPercent?.toFixed(1) || 0}%
+                </div>
               </div>
-              <div className="flex justify-between text-rose-400">
-                <span>Less: Customer Discounts Given</span>
-                <span>-{formatCurrency(summary?.discountsGiven, currency)}</span>
+
+              <div className="p-5 rounded-2xl bg-[#121215] border border-[#27272a]">
+                <div className="text-xs text-zinc-400">Net Profit (After Expenses)</div>
+                <div
+                  className={`text-2xl font-bold mt-1 ${
+                    summary?.netProfit >= 0 ? "text-emerald-400" : "text-rose-400"
+                  }`}
+                >
+                  {formatCurrency(summary?.netProfit || 0, currency)}
+                </div>
+                <div className="text-xs text-zinc-500 mt-1">
+                  Expenses: {formatCurrency(summary?.operatingExpenses || 0, currency)}
+                </div>
               </div>
-              <div className="flex justify-between text-white font-bold pt-1 border-t border-[#1c2230]">
-                <span>TOTAL SALES REVENUE</span>
-                <span className="text-emerald-400">
+            </div>
+
+            {/* Clean Statement Card */}
+            <div className="p-5 rounded-2xl bg-[#121215] border border-[#27272a] space-y-3 font-mono text-xs">
+              <div className="flex justify-between text-zinc-400 border-b border-zinc-800 pb-2">
+                <span>Revenue from Sales</span>
+                <span className="text-white font-semibold">
                   {formatCurrency(summary?.salesRevenue, currency)}
                 </span>
               </div>
-            </div>
-
-            {/* Cost of Goods Sold */}
-            <div className="space-y-1.5 pt-2">
-              <div className="text-slate-400 uppercase tracking-wider text-[11px] font-bold border-b border-[#1c2230] pb-1">
-                2. COST OF SALES
-              </div>
-              <div className="flex justify-between text-slate-300">
-                <span>Cost of Goods Sold (COGS at wholesale purchase price)</span>
-                <span>-{formatCurrency(summary?.cogs, currency)}</span>
-              </div>
-              <div className="flex justify-between text-white font-bold pt-1 border-t border-[#1c2230]">
-                <span>GROSS PROFIT</span>
-                <span className="text-emerald-400">
-                  {formatCurrency(summary?.grossProfit, currency)} ({summary?.grossMarginPercent?.toFixed(1) || 0}%)
+              <div className="flex justify-between text-zinc-400 border-b border-zinc-800 pb-2">
+                <span>Cost of Goods Sold (Wholesale Purchase Cost)</span>
+                <span className="text-zinc-200">
+                  -{formatCurrency(summary?.cogs, currency)}
                 </span>
               </div>
-            </div>
-
-            {/* Operating Expenses */}
-            <div className="space-y-1.5 pt-2">
-              <div className="text-slate-400 uppercase tracking-wider text-[11px] font-bold border-b border-[#1c2230] pb-1">
-                3. OPERATING EXPENSES
+              <div className="flex justify-between text-emerald-400 font-bold border-b border-zinc-800 pb-2">
+                <span>GROSS PROFIT</span>
+                <span>{formatCurrency(summary?.grossProfit, currency)}</span>
               </div>
-              {Object.keys(expenseCategories).length === 0 ? (
-                <div className="text-slate-500 italic">No operating expenses recorded for this period.</div>
-              ) : (
-                Object.entries(expenseCategories).map(([cat, amt]) => (
-                  <div key={cat} className="flex justify-between text-slate-300">
-                    <span className="capitalize">{cat.replace(/_/g, " ").toLowerCase()}</span>
-                    <span>-{formatCurrency(amt as number, currency)}</span>
-                  </div>
-                ))
-              )}
-              <div className="flex justify-between text-slate-300 font-semibold pt-1 border-t border-[#1c2230]">
-                <span>TOTAL OPERATING EXPENSES</span>
+              <div className="flex justify-between text-zinc-400 border-b border-zinc-800 pb-2">
+                <span>Operating Shop Expenses</span>
                 <span className="text-rose-400">
                   -{formatCurrency(summary?.operatingExpenses, currency)}
                 </span>
               </div>
-            </div>
-
-            {/* Final Net Profit */}
-            <div className="pt-3 border-t-2 border-[#242c3d]">
-              <div className="flex justify-between text-sm sm:text-base font-bold text-white bg-[#141926] p-3 rounded-lg border border-[#242c3d]">
-                <span>NET PROFIT / (LOSS)</span>
-                <span
-                  className={
-                    summary?.netProfit >= 0 ? "text-emerald-400" : "text-rose-400"
-                  }
-                >
+              <div className="flex justify-between text-white font-bold text-sm pt-1">
+                <span>NET STORE PROFIT</span>
+                <span className={summary?.netProfit >= 0 ? "text-emerald-400" : "text-rose-400"}>
                   {formatCurrency(summary?.netProfit, currency)}
                 </span>
               </div>
             </div>
           </div>
-        </div>
+        )}
 
-        {/* Two Column Section: Cash Collections & Inventory Valuation */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Cash Flow Reconciliation */}
-          <div className="bg-[#0f131c] border border-[#1c2230] rounded-xl p-5 space-y-4">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <DollarSign className="w-4 h-4 text-emerald-400" />
-              <span>Cash Flow & Register Reconciliation</span>
-            </h3>
+        {/* TAB 2: Sales Invoices */}
+        {activeTab === "sales" && (
+          <div className="bg-[#121215] border border-[#27272a] rounded-2xl overflow-hidden shadow-xl">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#18181c] text-zinc-400 border-b border-[#27272a]">
+                  <tr>
+                    <th className="py-3 px-4 font-medium">Invoice #</th>
+                    <th className="py-3 px-4 font-medium">Date</th>
+                    <th className="py-3 px-4 font-medium">Items</th>
+                    <th className="py-3 px-4 font-medium text-right">Amount</th>
+                    <th className="py-3 px-4 font-medium text-center">Status</th>
+                    <th className="py-3 px-4 font-medium text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-800/60 text-zinc-200">
+                  {salesList.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="py-12 text-center text-zinc-500">
+                        No sales recorded.
+                      </td>
+                    </tr>
+                  ) : (
+                    salesList.map((sale) => (
+                      <tr key={sale.id} className="hover:bg-zinc-800/30">
+                        <td className="py-3 px-4 font-semibold text-white">
+                          {sale.saleNumber}
+                        </td>
+                        <td className="py-3 px-4 text-zinc-400">
+                          {formatDate(sale.createdAt, true)}
+                        </td>
+                        <td className="py-3 px-4 text-zinc-400">
+                          {sale.items?.length || 1} item(s)
+                        </td>
+                        <td className="py-3 px-4 text-right font-semibold text-white">
+                          {formatCurrency(sale.totalAmount, currency)}
+                        </td>
+                        <td className="py-3 px-4 text-center">
+                          {sale.status === "COMPLETED" ? (
+                            <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-500/10 text-emerald-400">
+                              Paid
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-rose-500/10 text-rose-400">
+                              Voided
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              onClick={() => setSelectedReceiptSale(sale)}
+                              title="Receipt"
+                              className="p-1.5 text-zinc-400 hover:text-white rounded hover:bg-zinc-800"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                            </button>
+                            {canVoid && sale.status === "COMPLETED" && (
+                              <button
+                                onClick={() => setVoidingSale(sale)}
+                                className="text-zinc-500 hover:text-rose-400 text-xs px-2 py-1"
+                              >
+                                Void
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
-            <div className="space-y-2 text-xs">
-              <div className="flex justify-between text-slate-300">
-                <span>Cash Sales Tendered:</span>
-                <span className="font-mono font-semibold text-white">
-                  {formatCurrency(paymentMethods["CASH"] || 0, currency)}
-                </span>
-              </div>
-              <div className="flex justify-between text-slate-400">
-                <span>Card Payments:</span>
-                <span className="font-mono">{formatCurrency(paymentMethods["CARD"] || 0, currency)}</span>
-              </div>
-              <div className="flex justify-between text-slate-400">
-                <span>Bank Transfers:</span>
-                <span className="font-mono">{formatCurrency(paymentMethods["BANK_TRANSFER"] || 0, currency)}</span>
-              </div>
-              <div className="flex justify-between text-slate-400">
-                <span>Other Payments:</span>
-                <span className="font-mono">{formatCurrency(paymentMethods["OTHER"] || 0, currency)}</span>
-              </div>
-
-              <div className="pt-2 border-t border-[#1c2230] flex justify-between text-slate-300">
-                <span>Less: Cash Operating Expenses & Draws:</span>
-                <span className="font-mono text-rose-400">
-                  -{formatCurrency(summary?.operatingExpenses + summary?.otherCashOutflows, currency)}
-                </span>
-              </div>
-
-              <div className="pt-2 border-t border-[#1c2230] flex justify-between text-sm font-bold text-white">
-                <span>Net Cash Movement:</span>
-                <span
-                  className={`font-mono ${
-                    summary?.netCashMovement >= 0 ? "text-emerald-400" : "text-rose-400"
-                  }`}
+        {/* TAB 3: Shop Expenses */}
+        {activeTab === "expenses" && (
+          <div className="space-y-4">
+            <div className="flex justify-end">
+              {canRecordExpense && (
+                <button
+                  onClick={() => setShowExpenseModal(true)}
+                  className="flex items-center gap-1.5 px-4 py-2 bg-zinc-200 hover:bg-white text-black text-xs font-semibold rounded-xl"
                 >
-                  {formatCurrency(summary?.netCashMovement, currency)}
-                </span>
+                  <Plus className="w-4 h-4" />
+                  <span>Record Expense</span>
+                </button>
+              )}
+            </div>
+
+            <div className="bg-[#121215] border border-[#27272a] rounded-2xl overflow-hidden shadow-xl">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-[#18181c] text-zinc-400 border-b border-[#27272a]">
+                    <tr>
+                      <th className="py-3 px-4 font-medium">Expense #</th>
+                      <th className="py-3 px-4 font-medium">Date</th>
+                      <th className="py-3 px-4 font-medium">Category</th>
+                      <th className="py-3 px-4 font-medium">Notes</th>
+                      <th className="py-3 px-4 font-medium text-right">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-800/60 text-zinc-200">
+                    {expensesList.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="py-12 text-center text-zinc-500">
+                          No expenses recorded.
+                        </td>
+                      </tr>
+                    ) : (
+                      expensesList.map((e) => (
+                        <tr key={e.id} className="hover:bg-zinc-800/30">
+                          <td className="py-3 px-4 font-mono text-zinc-300">
+                            {e.expenseNumber}
+                          </td>
+                          <td className="py-3 px-4 text-zinc-400">
+                            {formatDate(e.date, false)}
+                          </td>
+                          <td className="py-3 px-4 text-zinc-300 capitalize">
+                            {e.category.replace(/_/g, " ").toLowerCase()}
+                          </td>
+                          <td className="py-3 px-4 text-zinc-400">{e.notes || "-"}</td>
+                          <td className="py-3 px-4 text-right font-semibold text-rose-400">
+                            {formatCurrency(e.amount, currency)}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
-
-          {/* Current Stock Valuation Summary */}
-          <div className="bg-[#0f131c] border border-[#1c2230] rounded-xl p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Package className="w-4 h-4 text-cyan-400" />
-                <span>Current Inventory Asset Valuation</span>
-              </h3>
-              <a
-                href="/api/reports/export?type=inventory"
-                download
-                className="text-[11px] text-cyan-400 hover:underline flex items-center gap-1"
-              >
-                <span>Export Valuation</span>
-                <ArrowRight className="w-3 h-3" />
-              </a>
-            </div>
-
-            <div className="space-y-2 text-xs">
-              <div className="flex justify-between text-slate-300">
-                <span>Total Active Products:</span>
-                <span className="font-bold text-white font-mono">
-                  {inventoryStatus?.totalProductsCount || 0}
-                </span>
-              </div>
-              <div className="flex justify-between text-slate-300">
-                <span>Total Physical Units on Hand:</span>
-                <span className="font-bold text-white font-mono">
-                  {inventoryStatus?.totalStockUnits || 0} units
-                </span>
-              </div>
-              <div className="flex justify-between text-slate-300">
-                <span>Total Inventory Value at Cost:</span>
-                <span className="font-mono font-bold text-cyan-300">
-                  {formatCurrency(inventoryStatus?.valuationAtCost, currency)}
-                </span>
-              </div>
-              <div className="flex justify-between text-slate-300">
-                <span>Total Inventory Value at Retail:</span>
-                <span className="font-mono font-bold text-white">
-                  {formatCurrency(inventoryStatus?.valuationAtRetail, currency)}
-                </span>
-              </div>
-              <div className="flex justify-between text-emerald-400 font-semibold pt-1 border-t border-[#1c2230]">
-                <span>Potential Unrealized Retail Margin:</span>
-                <span className="font-mono">
-                  {formatCurrency(inventoryStatus?.potentialProfit, currency)}
-                </span>
-              </div>
-              <div className="flex justify-between text-slate-400 pt-1 text-[11px]">
-                <span>Low / Out of Stock Items:</span>
-                <span className="font-bold text-amber-400 font-mono">
-                  {inventoryStatus?.lowStockCount || 0} low, {inventoryStatus?.outOfStockCount || 0} out
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Top Selling Products in Period */}
-        <div className="bg-[#0f131c] border border-[#1c2230] rounded-xl overflow-hidden shadow-xl">
-          <div className="p-4 border-b border-[#1c2230] bg-[#121622]">
-            <h3 className="text-sm font-bold text-white">Top Performing Products (This Period)</h3>
-          </div>
-          <div className="p-4">
-            {topProducts.length === 0 ? (
-              <div className="py-6 text-center text-slate-500 text-xs">
-                No product sales recorded in this period.
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {topProducts.map((p: any, idx: number) => (
-                  <div
-                    key={idx}
-                    className="p-3 bg-[#141926] border border-[#242c3d] rounded-lg flex items-center justify-between"
-                  >
-                    <div>
-                      <div className="text-xs font-semibold text-white">{p.name}</div>
-                      <div className="text-[11px] text-slate-400 mt-0.5 font-mono">
-                        {p.quantity} units sold
-                      </div>
-                    </div>
-                    <div className="text-sm font-bold text-emerald-400 font-mono">
-                      {formatCurrency(p.revenue, currency)}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+        )}
       </main>
+
+      {/* Receipt Modal */}
+      {selectedReceiptSale && (
+        <ReceiptModal
+          sale={selectedReceiptSale}
+          currency={currency}
+          businessName={settings?.businessName || "Tharuwa Retail Store"}
+          receiptFooter={settings?.receiptFooter}
+          onClose={() => setSelectedReceiptSale(null)}
+        />
+      )}
+
+      {/* Record Expense Modal */}
+      {showExpenseModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
+          <div className="bg-[#121215] border border-[#27272a] rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+              <h3 className="text-sm font-semibold text-white">Record Shop Expense</h3>
+              <button
+                onClick={() => setShowExpenseModal(false)}
+                className="text-zinc-400 hover:text-white"
+              >
+                &times;
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateExpense} className="space-y-3 text-xs">
+              <div>
+                <label className="block text-zinc-400 mb-1">Amount ({currency})</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  required
+                  autoFocus
+                  placeholder="e.g. 500"
+                  value={expenseAmount}
+                  onChange={(e) => setExpenseAmount(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-zinc-400 mb-1">Category</label>
+                <select
+                  value={expenseCategory}
+                  onChange={(e) => setExpenseCategory(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none"
+                >
+                  <option value="SUPPLIES">Shop Supplies & Packaging</option>
+                  <option value="RENT">Rent</option>
+                  <option value="UTILITIES">Utilities (Electricity, Water)</option>
+                  <option value="SALARIES_WAGES">Staff Wages</option>
+                  <option value="TRANSPORT">Transport</option>
+                  <option value="MISCELLANEOUS">Other / Miscellaneous</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-zinc-400 mb-1">Note (Optional)</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Purchased plastic bags"
+                  value={expenseNotes}
+                  onChange={(e) => setExpenseNotes(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none"
+                />
+              </div>
+
+              <div className="pt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowExpenseModal(false)}
+                  className="px-4 py-2 bg-zinc-800 text-zinc-300 rounded-xl text-xs"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={expenseLoading}
+                  className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold rounded-xl text-xs"
+                >
+                  {expenseLoading ? "Saving..." : "Save Expense"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Void Confirmation Modal */}
+      {voidingSale && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
+          <div className="bg-[#121215] border border-rose-500/30 rounded-2xl w-full max-w-sm p-5 space-y-3">
+            <h3 className="text-sm font-semibold text-rose-400">Void Invoice: {voidingSale.saleNumber}</h3>
+            <p className="text-xs text-zinc-400">
+              This will restore items to stock and cancel the invoice.
+            </p>
+            <form onSubmit={handleVoidSale} className="space-y-3">
+              <input
+                type="text"
+                required
+                autoFocus
+                placeholder="Reason for voiding..."
+                value={voidReason}
+                onChange={(e) => setVoidReason(e.target.value)}
+                className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-xs text-white focus:outline-none"
+              />
+              <div className="flex justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setVoidingSale(null)}
+                  className="px-3 py-1.5 bg-zinc-800 text-zinc-300 rounded-lg text-xs"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={voidLoading}
+                  className="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-semibold rounded-lg text-xs"
+                >
+                  {voidLoading ? "Voiding..." : "Confirm Void"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-
