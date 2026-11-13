@@ -10,13 +10,13 @@ export interface SessionUser {
 
 export interface RolePermissions {
   canViewDashboard: boolean;
-  canViewFinancials: boolean; // COGS, Gross Profit, Expenses, Net Profit
+  canViewFinancials: boolean; // P&L Statement, COGS, Profit Margins (OWNER only)
   canRecordSale: boolean;
   canOverridePrice: boolean;
   canOverrideStock: boolean;
   canVoidSale: boolean;
   canManageInventory: boolean;
-  canViewCostPrice: boolean;
+  canViewCostPrice: boolean; // Wholesale Cost Price (OWNER only)
   canRecordExpenses: boolean;
   canViewReports: boolean;
   canExportReports: boolean;
@@ -37,7 +37,7 @@ export function getPermissions(role: UserRole): RolePermissions {
         canOverrideStock: true,
         canVoidSale: true,
         canManageInventory: true,
-        canViewCostPrice: true,
+        canViewCostPrice: true, // Only Owner sees wholesale costs
         canRecordExpenses: true,
         canViewReports: true,
         canExportReports: true,
@@ -49,17 +49,17 @@ export function getPermissions(role: UserRole): RolePermissions {
     case "MANAGER":
       return {
         canViewDashboard: true,
-        canViewFinancials: true, // Trusted helper/manager can see margins & expenses
+        canViewFinancials: false, // Shop helper does NOT see costs or business profit margins
         canRecordSale: true,
         canOverridePrice: true,
         canOverrideStock: true,
         canVoidSale: true,
         canManageInventory: true,
-        canViewCostPrice: true,
+        canViewCostPrice: false, // NO COST SHOWN TO HELPER
         canRecordExpenses: true,
-        canViewReports: true,
-        canExportReports: true,
-        canManageUsers: false, // Only OWNER manages accounts
+        canViewReports: false,
+        canExportReports: false,
+        canManageUsers: false,
         canManageSettings: false,
         canViewAuditLogs: false,
         canManageBackups: false,
@@ -68,13 +68,13 @@ export function getPermissions(role: UserRole): RolePermissions {
     default:
       return {
         canViewDashboard: true,
-        canViewFinancials: false, // Staff only sees sales count/volume, never wholesale cost or profit
+        canViewFinancials: false,
         canRecordSale: true,
         canOverridePrice: false,
         canOverrideStock: false,
         canVoidSale: false,
-        canManageInventory: false, // Staff only views product catalog for selling
-        canViewCostPrice: false,
+        canManageInventory: false,
+        canViewCostPrice: false, // NO COST SHOWN TO STAFF
         canRecordExpenses: false,
         canViewReports: false,
         canExportReports: false,
@@ -85,4 +85,3 @@ export function getPermissions(role: UserRole): RolePermissions {
       };
   }
 }
-

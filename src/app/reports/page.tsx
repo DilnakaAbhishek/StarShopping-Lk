@@ -139,20 +139,20 @@ export default function FinancesAndReportsPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-              <BarChart3 className="w-6 h-6 text-emerald-400" />
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-2.5">
+              <BarChart3 className="w-7 h-7 text-emerald-400" />
               <span>Finances & Sales History</span>
             </h1>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-sm text-zinc-400 mt-1">
               Review daily profit, past invoices, and record shop expenses.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <button
               onClick={loadFinancialData}
               title="Refresh"
-              className="p-2 rounded-lg bg-[#141417] hover:bg-zinc-800 border border-[#27272a] text-zinc-400 hover:text-white transition-colors"
+              className="p-2.5 rounded-xl bg-[#141417] hover:bg-zinc-800 border border-[#27272a] text-zinc-400 hover:text-white transition-colors"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
             </button>
@@ -160,9 +160,9 @@ export default function FinancesAndReportsPage() {
             <a
               href="/api/reports/export?type=sales"
               download
-              className="flex items-center gap-1.5 px-3 py-2 bg-[#141417] hover:bg-zinc-800 border border-[#27272a] text-zinc-200 rounded-xl text-xs font-medium transition-colors"
+              className="flex items-center gap-2 px-3.5 py-2.5 bg-[#141417] hover:bg-zinc-800 border border-[#27272a] text-zinc-200 rounded-xl text-sm font-medium transition-colors"
             >
-              <Download className="w-3.5 h-3.5 text-zinc-400" />
+              <Download className="w-4 h-4 text-zinc-400" />
               <span>Export CSV</span>
             </a>
           </div>
@@ -172,7 +172,7 @@ export default function FinancesAndReportsPage() {
         <div className="flex items-center gap-2 border-b border-zinc-800 pb-3">
           <button
             onClick={() => setActiveTab("pl")}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
               activeTab === "pl"
                 ? "bg-zinc-200 text-black"
                 : "text-zinc-400 hover:text-white"
@@ -182,7 +182,7 @@ export default function FinancesAndReportsPage() {
           </button>
           <button
             onClick={() => setActiveTab("sales")}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
               activeTab === "sales"
                 ? "bg-zinc-200 text-black"
                 : "text-zinc-400 hover:text-white"
@@ -192,7 +192,7 @@ export default function FinancesAndReportsPage() {
           </button>
           <button
             onClick={() => setActiveTab("expenses")}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
               activeTab === "expenses"
                 ? "bg-zinc-200 text-black"
                 : "text-zinc-400 hover:text-white"
@@ -216,7 +216,7 @@ export default function FinancesAndReportsPage() {
                 <button
                   key={p.id}
                   onClick={() => setPeriod(p.id as any)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                  className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                     period === p.id
                       ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold"
                       : "bg-[#141417] text-zinc-400 hover:text-white border border-[#27272a]"
@@ -229,66 +229,66 @@ export default function FinancesAndReportsPage() {
 
             {/* Top Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-5 rounded-2xl bg-[#121215] border border-[#27272a]">
-                <div className="text-xs text-zinc-400">Total Revenue (Sales)</div>
-                <div className="text-2xl font-bold text-white mt-1">
+              <div className="p-6 rounded-2xl bg-[#121215] border border-[#27272a]">
+                <div className="text-sm text-zinc-400 font-medium">Total Revenue (Sales)</div>
+                <div className="text-3xl font-bold text-white mt-2">
                   {formatCurrency(summary?.salesRevenue || 0, currency)}
                 </div>
-                <div className="text-xs text-zinc-500 mt-1">
+                <div className="text-sm text-zinc-400 mt-1.5">
                   {summary?.completedSalesCount || 0} sales completed
                 </div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-[#121215] border border-[#27272a]">
-                <div className="text-xs text-zinc-400">Gross Profit (After Stock Cost)</div>
-                <div className="text-2xl font-bold text-emerald-400 mt-1">
+              <div className="p-6 rounded-2xl bg-[#121215] border border-[#27272a]">
+                <div className="text-sm text-zinc-400 font-medium">Gross Profit (After Stock Cost)</div>
+                <div className="text-3xl font-bold text-emerald-400 mt-2">
                   {formatCurrency(summary?.grossProfit || 0, currency)}
                 </div>
-                <div className="text-xs text-zinc-500 mt-1">
+                <div className="text-sm text-zinc-400 mt-1.5">
                   Margin: {summary?.grossMarginPercent?.toFixed(1) || 0}%
                 </div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-[#121215] border border-[#27272a]">
-                <div className="text-xs text-zinc-400">Net Profit (After Expenses)</div>
+              <div className="p-6 rounded-2xl bg-[#121215] border border-[#27272a]">
+                <div className="text-sm text-zinc-400 font-medium">Net Profit (After Expenses)</div>
                 <div
-                  className={`text-2xl font-bold mt-1 ${
+                  className={`text-3xl font-bold mt-2 ${
                     summary?.netProfit >= 0 ? "text-emerald-400" : "text-rose-400"
                   }`}
                 >
                   {formatCurrency(summary?.netProfit || 0, currency)}
                 </div>
-                <div className="text-xs text-zinc-500 mt-1">
+                <div className="text-sm text-zinc-400 mt-1.5">
                   Expenses: {formatCurrency(summary?.operatingExpenses || 0, currency)}
                 </div>
               </div>
             </div>
 
             {/* Clean Statement Card */}
-            <div className="p-5 rounded-2xl bg-[#121215] border border-[#27272a] space-y-3 font-mono text-xs">
-              <div className="flex justify-between text-zinc-400 border-b border-zinc-800 pb-2">
+            <div className="p-6 rounded-2xl bg-[#121215] border border-[#27272a] space-y-3.5 font-mono text-sm sm:text-base">
+              <div className="flex justify-between text-zinc-300 border-b border-zinc-800 pb-2.5">
                 <span>Revenue from Sales</span>
                 <span className="text-white font-semibold">
                   {formatCurrency(summary?.salesRevenue, currency)}
                 </span>
               </div>
-              <div className="flex justify-between text-zinc-400 border-b border-zinc-800 pb-2">
+              <div className="flex justify-between text-zinc-400 border-b border-zinc-800 pb-2.5">
                 <span>Cost of Goods Sold (Wholesale Purchase Cost)</span>
                 <span className="text-zinc-200">
                   -{formatCurrency(summary?.cogs, currency)}
                 </span>
               </div>
-              <div className="flex justify-between text-emerald-400 font-bold border-b border-zinc-800 pb-2">
+              <div className="flex justify-between text-emerald-400 font-bold border-b border-zinc-800 pb-2.5 text-base">
                 <span>GROSS PROFIT</span>
                 <span>{formatCurrency(summary?.grossProfit, currency)}</span>
               </div>
-              <div className="flex justify-between text-zinc-400 border-b border-zinc-800 pb-2">
+              <div className="flex justify-between text-zinc-400 border-b border-zinc-800 pb-2.5">
                 <span>Operating Shop Expenses</span>
                 <span className="text-rose-400">
                   -{formatCurrency(summary?.operatingExpenses, currency)}
                 </span>
               </div>
-              <div className="flex justify-between text-white font-bold text-sm pt-1">
+              <div className="flex justify-between text-white font-bold text-lg pt-1">
                 <span>NET STORE PROFIT</span>
                 <span className={summary?.netProfit >= 0 ? "text-emerald-400" : "text-rose-400"}>
                   {formatCurrency(summary?.netProfit, currency)}
@@ -302,63 +302,63 @@ export default function FinancesAndReportsPage() {
         {activeTab === "sales" && (
           <div className="bg-[#121215] border border-[#27272a] rounded-2xl overflow-hidden shadow-xl">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-[#18181c] text-zinc-400 border-b border-[#27272a]">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-[#18181c] text-zinc-300 border-b border-[#27272a]">
                   <tr>
-                    <th className="py-3 px-4 font-medium">Invoice #</th>
-                    <th className="py-3 px-4 font-medium">Date</th>
-                    <th className="py-3 px-4 font-medium">Items</th>
-                    <th className="py-3 px-4 font-medium text-right">Amount</th>
-                    <th className="py-3 px-4 font-medium text-center">Status</th>
-                    <th className="py-3 px-4 font-medium text-right">Action</th>
+                    <th className="py-3.5 px-4 font-semibold">Invoice #</th>
+                    <th className="py-3.5 px-4 font-semibold">Date</th>
+                    <th className="py-3.5 px-4 font-semibold">Items</th>
+                    <th className="py-3.5 px-4 font-semibold text-right">Amount</th>
+                    <th className="py-3.5 px-4 font-semibold text-center">Status</th>
+                    <th className="py-3.5 px-4 font-semibold text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800/60 text-zinc-200">
                   {salesList.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-12 text-center text-zinc-500">
+                      <td colSpan={6} className="py-16 text-center text-zinc-500 text-base">
                         No sales recorded.
                       </td>
                     </tr>
                   ) : (
                     salesList.map((sale) => (
-                      <tr key={sale.id} className="hover:bg-zinc-800/30">
-                        <td className="py-3 px-4 font-semibold text-white">
+                      <tr key={sale.id} className="hover:bg-zinc-800/30 transition-colors">
+                        <td className="py-4 px-4 font-semibold text-white text-base">
                           {sale.saleNumber}
                         </td>
-                        <td className="py-3 px-4 text-zinc-400">
+                        <td className="py-4 px-4 text-zinc-400 text-sm">
                           {formatDate(sale.createdAt, true)}
                         </td>
-                        <td className="py-3 px-4 text-zinc-400">
+                        <td className="py-4 px-4 text-zinc-400 text-sm">
                           {sale.items?.length || 1} item(s)
                         </td>
-                        <td className="py-3 px-4 text-right font-semibold text-white">
+                        <td className="py-4 px-4 text-right font-bold text-white text-base">
                           {formatCurrency(sale.totalAmount, currency)}
                         </td>
-                        <td className="py-3 px-4 text-center">
+                        <td className="py-4 px-4 text-center">
                           {sale.status === "COMPLETED" ? (
-                            <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-500/10 text-emerald-400">
+                            <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-400">
                               Paid
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-rose-500/10 text-rose-400">
+                            <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-500/15 text-rose-400">
                               Voided
                             </span>
                           )}
                         </td>
-                        <td className="py-3 px-4 text-right">
+                        <td className="py-4 px-4 text-right">
                           <div className="flex items-center justify-end gap-2">
                             <button
                               onClick={() => setSelectedReceiptSale(sale)}
                               title="Receipt"
-                              className="p-1.5 text-zinc-400 hover:text-white rounded hover:bg-zinc-800"
+                              className="p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800 transition-colors"
                             >
-                              <Eye className="w-3.5 h-3.5" />
+                              <Eye className="w-4 h-4" />
                             </button>
                             {canVoid && sale.status === "COMPLETED" && (
                               <button
                                 onClick={() => setVoidingSale(sale)}
-                                className="text-zinc-500 hover:text-rose-400 text-xs px-2 py-1"
+                                className="text-zinc-400 hover:text-rose-400 text-sm font-medium px-2.5 py-1 rounded hover:bg-rose-500/10 transition-colors"
                               >
                                 Void
                               </button>
@@ -381,9 +381,9 @@ export default function FinancesAndReportsPage() {
               {canRecordExpense && (
                 <button
                   onClick={() => setShowExpenseModal(true)}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-zinc-200 hover:bg-white text-black text-xs font-semibold rounded-xl"
+                  className="flex items-center gap-2 px-4 py-2.5 bg-zinc-200 hover:bg-white text-black text-sm font-semibold rounded-xl transition-colors"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-4 h-4 stroke-[2.5]" />
                   <span>Record Expense</span>
                 </button>
               )}
@@ -391,37 +391,37 @@ export default function FinancesAndReportsPage() {
 
             <div className="bg-[#121215] border border-[#27272a] rounded-2xl overflow-hidden shadow-xl">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-[#18181c] text-zinc-400 border-b border-[#27272a]">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-[#18181c] text-zinc-300 border-b border-[#27272a]">
                     <tr>
-                      <th className="py-3 px-4 font-medium">Expense #</th>
-                      <th className="py-3 px-4 font-medium">Date</th>
-                      <th className="py-3 px-4 font-medium">Category</th>
-                      <th className="py-3 px-4 font-medium">Notes</th>
-                      <th className="py-3 px-4 font-medium text-right">Amount</th>
+                      <th className="py-3.5 px-4 font-semibold">Expense #</th>
+                      <th className="py-3.5 px-4 font-semibold">Date</th>
+                      <th className="py-3.5 px-4 font-semibold">Category</th>
+                      <th className="py-3.5 px-4 font-semibold">Notes</th>
+                      <th className="py-3.5 px-4 font-semibold text-right">Amount</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-800/60 text-zinc-200">
                     {expensesList.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="py-12 text-center text-zinc-500">
+                        <td colSpan={5} className="py-16 text-center text-zinc-500 text-base">
                           No expenses recorded.
                         </td>
                       </tr>
                     ) : (
                       expensesList.map((e) => (
-                        <tr key={e.id} className="hover:bg-zinc-800/30">
-                          <td className="py-3 px-4 font-mono text-zinc-300">
+                        <tr key={e.id} className="hover:bg-zinc-800/30 transition-colors">
+                          <td className="py-4 px-4 font-mono text-zinc-300 text-sm">
                             {e.expenseNumber}
                           </td>
-                          <td className="py-3 px-4 text-zinc-400">
+                          <td className="py-4 px-4 text-zinc-400 text-sm">
                             {formatDate(e.date, false)}
                           </td>
-                          <td className="py-3 px-4 text-zinc-300 capitalize">
+                          <td className="py-4 px-4 text-zinc-300 text-sm capitalize">
                             {e.category.replace(/_/g, " ").toLowerCase()}
                           </td>
-                          <td className="py-3 px-4 text-zinc-400">{e.notes || "-"}</td>
-                          <td className="py-3 px-4 text-right font-semibold text-rose-400">
+                          <td className="py-4 px-4 text-zinc-400 text-sm">{e.notes || "-"}</td>
+                          <td className="py-4 px-4 text-right font-bold text-rose-400 text-base">
                             {formatCurrency(e.amount, currency)}
                           </td>
                         </tr>
@@ -440,7 +440,7 @@ export default function FinancesAndReportsPage() {
         <ReceiptModal
           sale={selectedReceiptSale}
           currency={currency}
-          businessName={settings?.businessName || "Tharuwa Retail Store"}
+          businessName={settings?.businessName || "startshopping"}
           receiptFooter={settings?.receiptFooter}
           onClose={() => setSelectedReceiptSale(null)}
         />
@@ -449,20 +449,20 @@ export default function FinancesAndReportsPage() {
       {/* Record Expense Modal */}
       {showExpenseModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-[#121215] border border-[#27272a] rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-              <h3 className="text-sm font-semibold text-white">Record Shop Expense</h3>
+          <div className="bg-[#121215] border border-[#27272a] rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-zinc-800 pb-3.5">
+              <h3 className="text-base font-semibold text-white">Record Shop Expense</h3>
               <button
                 onClick={() => setShowExpenseModal(false)}
-                className="text-zinc-400 hover:text-white"
+                className="text-zinc-400 hover:text-white p-1"
               >
-                &times;
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateExpense} className="space-y-3 text-xs">
+            <form onSubmit={handleCreateExpense} className="space-y-4 text-sm">
               <div>
-                <label className="block text-zinc-400 mb-1">Amount ({currency})</label>
+                <label className="block text-zinc-300 text-sm font-medium mb-1.5">Amount ({currency}) *</label>
                 <input
                   type="number"
                   step="0.01"
@@ -471,16 +471,16 @@ export default function FinancesAndReportsPage() {
                   placeholder="e.g. 500"
                   value={expenseAmount}
                   onChange={(e) => setExpenseAmount(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none"
+                  className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-base focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block text-zinc-400 mb-1">Category</label>
+                <label className="block text-zinc-300 text-sm font-medium mb-1.5">Category *</label>
                 <select
                   value={expenseCategory}
                   onChange={(e) => setExpenseCategory(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none"
+                  className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none"
                 >
                   <option value="SUPPLIES">Shop Supplies & Packaging</option>
                   <option value="RENT">Rent</option>
@@ -492,28 +492,28 @@ export default function FinancesAndReportsPage() {
               </div>
 
               <div>
-                <label className="block text-zinc-400 mb-1">Note (Optional)</label>
+                <label className="block text-zinc-300 text-sm font-medium mb-1.5">Note (Optional)</label>
                 <input
                   type="text"
-                  placeholder="e.g. Purchased plastic bags"
+                  placeholder="e.g. Purchased packaging bags"
                   value={expenseNotes}
                   onChange={(e) => setExpenseNotes(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none"
+                  className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none"
                 />
               </div>
 
-              <div className="pt-2 flex justify-end gap-2">
+              <div className="pt-2 flex justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={() => setShowExpenseModal(false)}
-                  className="px-4 py-2 bg-zinc-800 text-zinc-300 rounded-xl text-xs"
+                  className="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-xl text-sm font-medium transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={expenseLoading}
-                  className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold rounded-xl text-xs"
+                  className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold rounded-xl text-sm transition-colors"
                 >
                   {expenseLoading ? "Saving..." : "Save Expense"}
                 </button>
@@ -526,12 +526,12 @@ export default function FinancesAndReportsPage() {
       {/* Void Confirmation Modal */}
       {voidingSale && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-[#121215] border border-rose-500/30 rounded-2xl w-full max-w-sm p-5 space-y-3">
-            <h3 className="text-sm font-semibold text-rose-400">Void Invoice: {voidingSale.saleNumber}</h3>
-            <p className="text-xs text-zinc-400">
+          <div className="bg-[#121215] border border-rose-500/30 rounded-2xl w-full max-w-md p-6 space-y-4">
+            <h3 className="text-base font-semibold text-rose-400">Void Invoice: {voidingSale.saleNumber}</h3>
+            <p className="text-sm text-zinc-400">
               This will restore items to stock and cancel the invoice.
             </p>
-            <form onSubmit={handleVoidSale} className="space-y-3">
+            <form onSubmit={handleVoidSale} className="space-y-4">
               <input
                 type="text"
                 required
@@ -539,20 +539,20 @@ export default function FinancesAndReportsPage() {
                 placeholder="Reason for voiding..."
                 value={voidReason}
                 onChange={(e) => setVoidReason(e.target.value)}
-                className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-xs text-white focus:outline-none"
+                className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-sm text-white focus:outline-none"
               />
-              <div className="flex justify-end gap-2 pt-1">
+              <div className="flex justify-end gap-2.5 pt-1">
                 <button
                   type="button"
                   onClick={() => setVoidingSale(null)}
-                  className="px-3 py-1.5 bg-zinc-800 text-zinc-300 rounded-lg text-xs"
+                  className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-xl text-sm font-medium transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={voidLoading}
-                  className="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-semibold rounded-lg text-xs"
+                  className="px-5 py-2 bg-rose-600 hover:bg-rose-500 text-white font-semibold rounded-xl text-sm transition-colors"
                 >
                   {voidLoading ? "Voiding..." : "Confirm Void"}
                 </button>

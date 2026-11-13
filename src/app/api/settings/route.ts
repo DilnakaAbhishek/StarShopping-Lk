@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
       settings = await prisma.systemSetting.create({
         data: {
           id: "default",
-          businessName: "Tharuwa Retail Store",
+          businessName: "startshopping",
           currency: "Rs.",
           timezone: "Asia/Colombo",
         },

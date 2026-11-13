@@ -123,29 +123,17 @@ export async function GET(req: NextRequest) {
 
     // Expenses breakdown
     let totalOperatingExpenses = 0;
-    let totalCashOutflows = 0;
-    let totalOtherCashInflows = 0;
     const expenseCategoryBreakdown: Record<string, number> = {};
 
     for (const exp of expenses) {
-      if (exp.type === "EXPENSE") {
+      if (exp.type === "EXPENSE" || exp.type === "CASH_OUTFLOW") {
         totalOperatingExpenses += exp.amount;
         expenseCategoryBreakdown[exp.category] = (expenseCategoryBreakdown[exp.category] || 0) + exp.amount;
-      } else if (exp.type === "CASH_OUTFLOW") {
-        totalCashOutflows += exp.amount;
-      } else if (exp.type === "CASH_INFLOW") {
-        totalOtherCashInflows += exp.amount;
       }
     }
 
     // Net Profit: Gross Profit - Operating Expenses
     const netProfit = grossProfit - totalOperatingExpenses;
-
-    // Net Cash Movement: (Cash Sales + Inflows) - (Operating Expenses + Cash Outflows paid in cash)
-    const netCashMovement =
-      paymentMethodBreakdown["CASH"] +
-      totalOtherCashInflows -
-      (totalOperatingExpenses + totalCashOutflows);
 
     // Top selling products sorted by quantity
     const topProducts = Array.from(productSalesMap.values())
@@ -209,14 +197,10 @@ export async function GET(req: NextRequest) {
         grossProfit,
         grossMarginPercent,
         operatingExpenses: totalOperatingExpenses,
-        otherCashOutflows: totalCashOutflows,
-        otherCashInflows: totalOtherCashInflows,
         netProfit,
-        netCashMovement,
         hasEstimatedCosts: itemsWithEstimatedCostCount > 0,
         estimatedCostLineItemsCount: itemsWithEstimatedCostCount,
       },
-      paymentMethods: paymentMethodBreakdown,
       expenseCategories: expenseCategoryBreakdown,
       topProducts,
       inventoryStatus: {

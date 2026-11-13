@@ -211,19 +211,19 @@ export default function PosPage() {
         <div className="flex-1 flex flex-col gap-4 min-w-0">
           {/* Search Bar */}
           <div className="relative">
-            <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3.5" />
+            <Search className="w-5 h-5 text-zinc-400 absolute left-4 top-3.5" />
             <input
               type="text"
               autoFocus
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search product or scan barcode..."
-              className="w-full pl-10 pr-4 py-2.5 bg-[#141417] border border-[#27272a] rounded-xl text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+              className="w-full pl-12 pr-4 py-3 bg-[#141417] border border-[#27272a] rounded-xl text-base text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-2.5 text-xs text-zinc-400 hover:text-white"
+                className="absolute right-4 top-3 text-sm text-zinc-400 hover:text-white"
               >
                 Clear
               </button>
@@ -231,10 +231,10 @@ export default function PosPage() {
           </div>
 
           {/* Category Filter Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 text-sm">
             <button
               onClick={() => setSelectedCategory("ALL")}
-              className={`px-3 py-1.5 rounded-lg whitespace-nowrap font-medium transition-colors ${
+              className={`px-3.5 py-2 rounded-xl whitespace-nowrap font-medium transition-colors ${
                 selectedCategory === "ALL"
                   ? "bg-zinc-200 text-black font-semibold"
                   : "bg-[#141417] text-zinc-400 hover:text-white border border-[#27272a]"
@@ -246,7 +246,7 @@ export default function PosPage() {
               <button
                 key={c.id}
                 onClick={() => setSelectedCategory(c.id)}
-                className={`px-3 py-1.5 rounded-lg whitespace-nowrap font-medium transition-colors ${
+                className={`px-3.5 py-2 rounded-xl whitespace-nowrap font-medium transition-colors ${
                   selectedCategory === c.id
                     ? "bg-zinc-200 text-black font-semibold"
                     : "bg-[#141417] text-zinc-400 hover:text-white border border-[#27272a]"
@@ -260,15 +260,15 @@ export default function PosPage() {
           {/* Product Grid */}
           <div className="flex-1 overflow-y-auto max-h-[calc(100vh-230px)] pr-1">
             {loading ? (
-              <div className="py-20 text-center text-zinc-500 text-sm">
+              <div className="py-20 text-center text-zinc-500 text-base">
                 Loading products...
               </div>
             ) : filteredProducts.length === 0 ? (
-              <div className="bg-[#141417] border border-[#27272a] rounded-2xl p-12 text-center text-zinc-500 text-sm">
+              <div className="bg-[#141417] border border-[#27272a] rounded-2xl p-12 text-center text-zinc-500 text-base">
                 No products found. Try another search term.
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
                 {filteredProducts.map((p) => {
                   const inCart = cart.find((i) => i.product.id === p.id);
                   const isOut = p.quantityOnHand <= 0;
@@ -285,29 +285,29 @@ export default function PosPage() {
                       }`}
                     >
                       {inCart && (
-                        <span className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-emerald-500 text-black text-[11px] font-bold flex items-center justify-center">
+                        <span className="absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-emerald-500 text-black text-xs font-bold flex items-center justify-center">
                           {inCart.quantity}
                         </span>
                       )}
 
                       <div>
-                        <span className="text-[11px] text-zinc-500 block truncate">
+                        <span className="text-xs text-zinc-400 block truncate font-medium">
                           {p.category?.name}
                         </span>
-                        <h4 className="text-sm font-medium text-zinc-100 mt-1 line-clamp-2">
+                        <h4 className="text-base font-semibold text-zinc-100 mt-1 line-clamp-2">
                           {p.name}
                         </h4>
                       </div>
 
-                      <div className="mt-4 pt-2 border-t border-zinc-800/80 flex items-center justify-between">
-                        <span className="text-sm font-semibold text-emerald-400">
+                      <div className="mt-4 pt-2.5 border-t border-zinc-800/80 flex items-center justify-between">
+                        <span className="text-base font-bold text-emerald-400">
                           {formatCurrency(p.sellingPrice, currency)}
                         </span>
                         <span
-                          className={`text-[11px] font-medium px-2 py-0.5 rounded-md ${
+                          className={`text-xs font-semibold px-2 py-0.5 rounded-md ${
                             isOut
-                              ? "bg-rose-500/10 text-rose-400"
-                              : "bg-zinc-800 text-zinc-400"
+                              ? "bg-rose-500/15 text-rose-400"
+                              : "bg-zinc-800 text-zinc-300"
                           }`}
                         >
                           {p.quantityOnHand} in stock
@@ -325,27 +325,27 @@ export default function PosPage() {
         <div className="w-full lg:w-96 shrink-0 bg-[#121215] border border-[#27272a] rounded-2xl flex flex-col shadow-xl">
           {/* Cart Header */}
           <div className="p-4 border-b border-[#27272a] flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <ShoppingCart className="w-4 h-4 text-emerald-400" />
-              <h3 className="text-sm font-semibold text-white">Current Order</h3>
-              <span className="text-xs text-zinc-400">({cart.length})</span>
+            <div className="flex items-center gap-2.5">
+              <ShoppingCart className="w-5 h-5 text-emerald-400" />
+              <h3 className="text-base font-semibold text-white">Current Order</h3>
+              <span className="text-sm text-zinc-400">({cart.length})</span>
             </div>
 
             {cart.length > 0 && (
               <button
                 onClick={clearCart}
-                className="text-xs text-zinc-400 hover:text-rose-400 flex items-center gap-1"
+                className="text-xs text-zinc-400 hover:text-rose-400 flex items-center gap-1 font-medium"
               >
-                <RotateCcw className="w-3 h-3" />
+                <RotateCcw className="w-3.5 h-3.5" />
                 <span>Clear</span>
               </button>
             )}
           </div>
 
           {/* Cart Items */}
-          <div className="p-4 flex-1 overflow-y-auto max-h-[340px] divide-y divide-zinc-800/60 space-y-3">
+          <div className="p-4 flex-1 overflow-y-auto max-h-[340px] divide-y divide-zinc-800/60 space-y-3.5">
             {cart.length === 0 ? (
-              <div className="py-16 text-center text-zinc-500 text-xs">
+              <div className="py-16 text-center text-zinc-500 text-sm">
                 Select items from the left to start a sale.
               </div>
             ) : (
@@ -356,10 +356,10 @@ export default function PosPage() {
                   <div key={item.product.id} className="pt-3 first:pt-0">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
-                        <div className="text-xs font-medium text-white truncate">
+                        <div className="text-sm font-semibold text-white truncate">
                           {item.product.name}
                         </div>
-                        <div className="text-[11px] text-zinc-400 mt-0.5">
+                        <div className="text-xs text-zinc-400 mt-0.5">
                           {formatCurrency(item.unitPrice, currency)} each
                           {isOverStock && (
                             <span className="text-rose-400 ml-2 font-medium">
@@ -373,34 +373,34 @@ export default function PosPage() {
                         onClick={() => removeFromCart(item.product.id)}
                         className="text-zinc-500 hover:text-rose-400 p-1"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
 
-                    <div className="flex items-center justify-between mt-2">
+                    <div className="flex items-center justify-between mt-2.5">
                       {/* Quantity Stepper */}
                       <div className="flex items-center border border-zinc-700 rounded-lg overflow-hidden bg-zinc-900">
                         <button
                           type="button"
                           onClick={() => updateQty(item.product.id, -1)}
-                          className="px-2.5 py-1 text-zinc-400 hover:text-white"
+                          className="px-3 py-1.5 text-zinc-400 hover:text-white transition-colors"
                         >
-                          <Minus className="w-3 h-3" />
+                          <Minus className="w-3.5 h-3.5" />
                         </button>
-                        <span className="px-2 text-xs font-semibold text-white">
+                        <span className="px-3 text-sm font-bold text-white">
                           {item.quantity}
                         </span>
                         <button
                           type="button"
                           onClick={() => updateQty(item.product.id, 1)}
-                          className="px-2.5 py-1 text-zinc-400 hover:text-white"
+                          className="px-3 py-1.5 text-zinc-400 hover:text-white transition-colors"
                         >
-                          <Plus className="w-3 h-3" />
+                          <Plus className="w-3.5 h-3.5" />
                         </button>
                       </div>
 
                       {/* Line Subtotal */}
-                      <div className="text-xs font-semibold text-zinc-100">
+                      <div className="text-sm font-bold text-zinc-100">
                         {formatCurrency(item.quantity * item.unitPrice, currency)}
                       </div>
                     </div>
@@ -411,36 +411,36 @@ export default function PosPage() {
           </div>
 
           {/* Checkout Controls */}
-          <form onSubmit={handleCheckout} className="p-4 border-t border-[#27272a] bg-[#141417] rounded-b-2xl space-y-3">
+          <form onSubmit={handleCheckout} className="p-4 border-t border-[#27272a] bg-[#141417] rounded-b-2xl space-y-3.5">
             {errorMessage && (
-              <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 flex items-start gap-2 text-xs text-rose-300">
+              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-start gap-2 text-sm text-rose-300">
                 <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400 mt-0.5" />
                 <span>{errorMessage}</span>
               </div>
             )}
 
             {/* Optional Discount Toggle */}
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center justify-between text-sm">
               <button
                 type="button"
                 onClick={() => setShowExtras(!showExtras)}
-                className="text-zinc-400 hover:text-zinc-200 flex items-center gap-1 text-[11px]"
+                className="text-zinc-400 hover:text-zinc-200 flex items-center gap-1.5 text-xs font-medium"
               >
-                <Tag className="w-3 h-3" />
+                <Tag className="w-3.5 h-3.5" />
                 <span>{showExtras ? "Hide options" : "+ Add discount / note"}</span>
               </button>
 
               {discount > 0 && (
-                <span className="text-xs text-rose-400 font-medium">
+                <span className="text-sm text-rose-400 font-semibold">
                   -{formatCurrency(discount, currency)}
                 </span>
               )}
             </div>
 
             {showExtras && (
-              <div className="p-3 bg-zinc-900/60 rounded-xl space-y-2 border border-zinc-800 text-xs animate-in fade-in">
+              <div className="p-3.5 bg-zinc-900/60 rounded-xl space-y-2.5 border border-zinc-800 text-sm animate-in fade-in">
                 <div>
-                  <label className="block text-[11px] text-zinc-400 mb-1">
+                  <label className="block text-xs text-zinc-400 mb-1 font-medium">
                     Discount Amount ({currency})
                   </label>
                   <input
@@ -450,12 +450,12 @@ export default function PosPage() {
                     placeholder="e.g. 50"
                     value={discountAmount}
                     onChange={(e) => setDiscountAmount(e.target.value)}
-                    className="w-full px-2.5 py-1.5 bg-[#09090b] border border-zinc-700 rounded-lg text-white text-xs focus:outline-none"
+                    className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-lg text-white text-sm focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] text-zinc-400 mb-1">
+                  <label className="block text-xs text-zinc-400 mb-1 font-medium">
                     Sale Note (Optional)
                   </label>
                   <input
@@ -463,7 +463,7 @@ export default function PosPage() {
                     placeholder="e.g. Regular customer"
                     value={saleNotes}
                     onChange={(e) => setSaleNotes(e.target.value)}
-                    className="w-full px-2.5 py-1.5 bg-[#09090b] border border-zinc-700 rounded-lg text-white text-xs focus:outline-none"
+                    className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-lg text-white text-sm focus:outline-none"
                   />
                 </div>
               </div>
@@ -471,9 +471,9 @@ export default function PosPage() {
 
             {/* Insufficient Stock Warning */}
             {hasDeficit && (
-              <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300">
+              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm text-amber-300">
                 <div className="font-semibold flex items-center gap-1.5">
-                  <AlertTriangle className="w-3.5 h-3.5" />
+                  <AlertTriangle className="w-4 h-4" />
                   <span>Some items exceed available stock.</span>
                 </div>
                 {canOverrideStock ? (
@@ -487,7 +487,7 @@ export default function PosPage() {
                     <span>Authorize override as Manager</span>
                   </label>
                 ) : (
-                  <p className="text-[11px] text-zinc-400 mt-1">
+                  <p className="text-xs text-zinc-400 mt-1">
                     Ask store manager to authorize sale.
                   </p>
                 )}
@@ -496,8 +496,8 @@ export default function PosPage() {
 
             {/* Total Display */}
             <div className="pt-2 border-t border-zinc-800 flex items-center justify-between">
-              <span className="text-xs text-zinc-400">Total to Pay</span>
-              <span className="text-xl font-bold text-white">
+              <span className="text-sm text-zinc-400 font-medium">Total to Pay</span>
+              <span className="text-2xl font-black text-white">
                 {formatCurrency(netTotal, currency)}
               </span>
             </div>
@@ -506,13 +506,13 @@ export default function PosPage() {
             <button
               type="submit"
               disabled={submitting || cart.length === 0 || (hasDeficit && !managerOverride)}
-              className="w-full py-3 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-black font-semibold rounded-xl text-sm transition-all flex items-center justify-center gap-2 shadow-sm"
+              className="w-full py-3.5 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-black font-bold rounded-xl text-base transition-all flex items-center justify-center gap-2 shadow-sm"
             >
               {submitting ? (
                 <span>Recording Sale...</span>
               ) : (
                 <>
-                  <Check className="w-4 h-4 stroke-[2.5]" />
+                  <Check className="w-5 h-5 stroke-[2.5]" />
                   <span>Complete Sale</span>
                 </>
               )}
@@ -526,7 +526,7 @@ export default function PosPage() {
         <ReceiptModal
           sale={completedSale}
           currency={currency}
-          businessName={settings?.businessName || "Tharuwa Retail Store"}
+          businessName={settings?.businessName || "startshopping"}
           receiptFooter={settings?.receiptFooter}
           onClose={() => setCompletedSale(null)}
         />

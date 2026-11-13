@@ -105,20 +105,20 @@ function InventoryContent() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-              <Package className="w-6 h-6 text-emerald-400" />
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-2.5">
+              <Package className="w-7 h-7 text-emerald-400" />
               <span>Stock & Inventory</span>
             </h1>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-sm text-zinc-400 mt-1">
               Current quantities, restock adjustments, and item details.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <button
               onClick={fetchInventory}
               title="Refresh"
-              className="p-2 rounded-lg bg-[#141417] hover:bg-zinc-800 border border-[#27272a] text-zinc-400 hover:text-white transition-colors"
+              className="p-2.5 rounded-xl bg-[#141417] hover:bg-zinc-800 border border-[#27272a] text-zinc-400 hover:text-white transition-colors"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
             </button>
@@ -127,9 +127,9 @@ function InventoryContent() {
               <a
                 href="/api/reports/export?type=inventory"
                 download
-                className="flex items-center gap-1.5 px-3 py-2 bg-[#141417] hover:bg-zinc-800 border border-[#27272a] text-zinc-200 rounded-xl text-xs font-medium transition-colors"
+                className="flex items-center gap-2 px-3.5 py-2.5 bg-[#141417] hover:bg-zinc-800 border border-[#27272a] text-zinc-200 rounded-xl text-sm font-medium transition-colors"
               >
-                <Download className="w-3.5 h-3.5 text-zinc-400" />
+                <Download className="w-4 h-4 text-zinc-400" />
                 <span>Export CSV</span>
               </a>
             )}
@@ -140,9 +140,9 @@ function InventoryContent() {
                   setEditingProduct(null);
                   setShowProductModal(true);
                 }}
-                className="flex items-center gap-1.5 px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-black rounded-xl text-xs font-semibold shadow-sm transition-all"
+                className="flex items-center gap-2 px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black rounded-xl text-sm font-semibold shadow-sm transition-all"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-4 stroke-[2.5]" />
                 <span>Add Item</span>
               </button>
             )}
@@ -155,7 +155,7 @@ function InventoryContent() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setFilterType("all")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                 filterType === "all"
                   ? "bg-zinc-200 text-black font-semibold"
                   : "bg-[#141417] text-zinc-400 hover:text-white border border-[#27272a]"
@@ -165,7 +165,7 @@ function InventoryContent() {
             </button>
             <button
               onClick={() => setFilterType("low_stock")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                 filterType === "low_stock"
                   ? "bg-zinc-200 text-black font-semibold"
                   : "bg-[#141417] text-zinc-400 hover:text-white border border-[#27272a]"
@@ -176,14 +176,14 @@ function InventoryContent() {
           </div>
 
           {/* Search Input */}
-          <div className="relative sm:w-72">
-            <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-3" />
+          <div className="relative sm:w-80">
+            <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search product name or SKU..."
-              className="w-full pl-9 pr-3 py-2 bg-[#141417] border border-[#27272a] rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
+              className="w-full pl-10 pr-3.5 py-2.5 bg-[#141417] border border-[#27272a] rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
             />
           </div>
         </div>
@@ -191,29 +191,29 @@ function InventoryContent() {
         {/* Clean Inventory Table */}
         <div className="bg-[#121215] border border-[#27272a] rounded-2xl overflow-hidden shadow-xl">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#18181c] text-zinc-400 border-b border-[#27272a]">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-[#18181c] text-zinc-300 border-b border-[#27272a]">
                 <tr>
-                  <th className="py-3 px-4 font-medium">Product</th>
-                  <th className="py-3 px-4 font-medium">Category</th>
-                  <th className="py-3 px-4 font-medium text-center">Stock on Hand</th>
+                  <th className="py-3.5 px-4 font-semibold">Product</th>
+                  <th className="py-3.5 px-4 font-semibold">Category</th>
+                  <th className="py-3.5 px-4 font-semibold text-center">Stock on Hand</th>
                   {canViewCost && (
-                    <th className="py-3 px-4 font-medium text-right">Cost Price</th>
+                    <th className="py-3.5 px-4 font-semibold text-right">Cost Price</th>
                   )}
-                  <th className="py-3 px-4 font-medium text-right">Selling Price</th>
-                  <th className="py-3 px-4 font-medium text-right">Actions</th>
+                  <th className="py-3.5 px-4 font-semibold text-right">Selling Price</th>
+                  <th className="py-3.5 px-4 font-semibold text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-800/60 text-zinc-200">
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-zinc-500">
+                    <td colSpan={6} className="py-16 text-center text-zinc-500 text-base">
                       Loading inventory items...
                     </td>
                   </tr>
                 ) : filteredProducts.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-zinc-500">
+                    <td colSpan={6} className="py-16 text-center text-zinc-500 text-base">
                       No stock items match your search.
                     </td>
                   </tr>
@@ -224,25 +224,25 @@ function InventoryContent() {
 
                     return (
                       <tr key={p.id} className="hover:bg-zinc-800/30 transition-colors">
-                        <td className="py-3.5 px-4">
-                          <div className="font-medium text-white">{p.name}</div>
-                          <div className="text-[11px] text-zinc-500 font-mono mt-0.5">
+                        <td className="py-4 px-4">
+                          <div className="font-semibold text-white text-base">{p.name}</div>
+                          <div className="text-xs text-zinc-400 font-mono mt-0.5">
                             {p.sku || p.barcode || "No barcode"}
                           </div>
                         </td>
 
-                        <td className="py-3.5 px-4 text-zinc-400">
+                        <td className="py-4 px-4 text-zinc-300 text-sm">
                           {p.category?.name}
                         </td>
 
-                        <td className="py-3.5 px-4 text-center">
+                        <td className="py-4 px-4 text-center">
                           <span
-                            className={`px-2.5 py-1 rounded-lg text-xs font-semibold inline-block ${
+                            className={`px-3 py-1.5 rounded-lg text-sm font-semibold inline-block ${
                               isOut
-                                ? "bg-rose-500/10 text-rose-400"
+                                ? "bg-rose-500/15 text-rose-400"
                                 : isLow
-                                ? "bg-amber-500/10 text-amber-400"
-                                : "bg-emerald-500/10 text-emerald-400"
+                                ? "bg-amber-500/15 text-amber-400"
+                                : "bg-emerald-500/15 text-emerald-400"
                             }`}
                           >
                             {p.quantityOnHand} units
@@ -250,21 +250,21 @@ function InventoryContent() {
                         </td>
 
                         {canViewCost && (
-                          <td className="py-3.5 px-4 text-right font-mono text-zinc-400">
+                          <td className="py-4 px-4 text-right font-mono text-zinc-300 text-sm">
                             {formatCurrency(p.costPrice, currency)}
                           </td>
                         )}
 
-                        <td className="py-3.5 px-4 text-right font-semibold text-emerald-400">
+                        <td className="py-4 px-4 text-right font-bold text-emerald-400 text-base">
                           {formatCurrency(p.sellingPrice, currency)}
                         </td>
 
-                        <td className="py-3.5 px-4 text-right">
-                          <div className="flex items-center justify-end gap-1.5">
+                        <td className="py-4 px-4 text-right">
+                          <div className="flex items-center justify-end gap-2">
                             {canManage && (
                               <button
                                 onClick={() => setAdjustingProduct(p)}
-                                className="px-2.5 py-1 bg-zinc-800 hover:bg-emerald-600 hover:text-white text-zinc-200 rounded-lg text-xs font-medium transition-colors"
+                                className="px-3 py-1.5 bg-zinc-800 hover:bg-emerald-600 hover:text-white text-zinc-200 rounded-lg text-sm font-medium transition-colors"
                               >
                                 + Restock
                               </button>
@@ -277,9 +277,9 @@ function InventoryContent() {
                                   setShowProductModal(true);
                                 }}
                                 title="Edit item"
-                                className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800"
+                                className="p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800 transition-colors"
                               >
-                                <Edit className="w-3.5 h-3.5" />
+                                <Edit className="w-4 h-4" />
                               </button>
                             )}
 
@@ -287,9 +287,9 @@ function InventoryContent() {
                               <button
                                 onClick={() => openStockHistory(p)}
                                 title="History"
-                                className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800"
+                                className="p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800 transition-colors"
                               >
-                                <History className="w-3.5 h-3.5" />
+                                <History className="w-4 h-4" />
                               </button>
                             )}
                           </div>
@@ -310,6 +310,7 @@ function InventoryContent() {
           product={editingProduct}
           categories={categories}
           currency={currency}
+          canViewCostPrice={canViewCost}
           onClose={() => {
             setShowProductModal(false);
             setEditingProduct(null);
@@ -342,8 +343,8 @@ function InventoryContent() {
           <div className="bg-[#121215] border border-[#27272a] rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
             <div className="p-4 border-b border-[#27272a] flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-semibold text-white">Stock Changes History</h3>
-                <p className="text-xs text-zinc-400">{viewingHistoryProduct.name}</p>
+                <h3 className="text-base font-semibold text-white">Stock Changes History</h3>
+                <p className="text-sm text-zinc-400">{viewingHistoryProduct.name}</p>
               </div>
               <button
                 onClick={() => setViewingHistoryProduct(null)}
@@ -353,35 +354,35 @@ function InventoryContent() {
               </button>
             </div>
 
-            <div className="p-4 overflow-y-auto flex-1 divide-y divide-zinc-800/80">
+            <div className="p-4 sm:p-5 overflow-y-auto flex-1 divide-y divide-zinc-800/80">
               {loadingMovements ? (
-                <div className="py-8 text-center text-zinc-500 text-xs">Loading history...</div>
+                <div className="py-12 text-center text-zinc-500 text-sm">Loading history...</div>
               ) : movements.length === 0 ? (
-                <div className="py-8 text-center text-zinc-500 text-xs">No recorded movements.</div>
+                <div className="py-12 text-center text-zinc-500 text-sm">No recorded movements.</div>
               ) : (
                 movements.map((m) => (
-                  <div key={m.id} className="py-2.5 text-xs">
+                  <div key={m.id} className="py-3 text-sm">
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold text-white">
+                      <span className="font-semibold text-white text-sm">
                         {m.quantityChange > 0 ? `+${m.quantityChange}` : m.quantityChange} units ({m.type})
                       </span>
-                      <span className="text-[11px] text-zinc-500">{formatDate(m.createdAt, true)}</span>
+                      <span className="text-xs text-zinc-400">{formatDate(m.createdAt, true)}</span>
                     </div>
-                    <div className="text-[11px] text-zinc-400 mt-0.5">
-                      Stock: {m.quantityBefore} &rarr; {m.quantityAfter} &bull; By: {m.createdBy?.name || "System"}
+                    <div className="text-xs text-zinc-300 mt-1">
+                      Stock: <span className="font-mono">{m.quantityBefore}</span> &rarr; <span className="font-mono">{m.quantityAfter}</span> &bull; By: {m.createdBy?.name || "System"}
                     </div>
                     {m.reason && (
-                      <div className="text-[11px] text-zinc-300 italic mt-0.5">Note: {m.reason}</div>
+                      <div className="text-xs text-zinc-400 italic mt-1">Note: {m.reason}</div>
                     )}
                   </div>
                 ))
               )}
             </div>
 
-            <div className="p-3 border-t border-[#27272a] flex justify-end">
+            <div className="p-4 border-t border-[#27272a] flex justify-end">
               <button
                 onClick={() => setViewingHistoryProduct(null)}
-                className="px-4 py-1.5 bg-zinc-800 text-zinc-200 rounded-lg text-xs"
+                className="px-5 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-xl text-sm font-medium transition-colors"
               >
                 Close
               </button>

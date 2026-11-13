@@ -7,6 +7,7 @@ interface ProductFormModalProps {
   product?: any | null;
   categories: any[];
   currency: string;
+  canViewCostPrice?: boolean;
   onClose: () => void;
   onSuccess: () => void;
 }
@@ -15,6 +16,7 @@ export default function ProductFormModal({
   product,
   categories,
   currency,
+  canViewCostPrice = true,
   onClose,
   onSuccess,
 }: ProductFormModalProps) {
@@ -136,27 +138,27 @@ export default function ProductFormModal({
       <div className="bg-[#121215] border border-[#27272a] rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col">
         {/* Header */}
         <div className="p-4 border-b border-[#27272a] flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-white">
+          <h3 className="text-base font-semibold text-white">
             {isEditing ? `Edit Item: ${product.name}` : "Add New Stock Item"}
           </h3>
           <button
             onClick={onClose}
-            className="text-zinc-400 hover:text-white p-1"
+            className="text-zinc-400 hover:text-white p-1.5"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-5 space-y-3.5 text-xs">
+        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4 text-sm">
           {error && (
-            <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300">
+            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm">
               {error}
             </div>
           )}
 
           <div>
-            <label className="block text-zinc-400 mb-1">Product Name *</label>
+            <label className="block text-zinc-300 text-sm font-medium mb-1.5">Product Name *</label>
             <input
               type="text"
               required
@@ -164,17 +166,17 @@ export default function ProductFormModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Ceylon Tea 200g"
-              className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-emerald-500"
+              className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-base focus:outline-none focus:border-emerald-500"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
             <div>
-              <label className="block text-zinc-400 mb-1">Category *</label>
+              <label className="block text-zinc-300 text-sm font-medium mb-1.5">Category *</label>
               <select
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none"
+                className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none"
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -185,20 +187,20 @@ export default function ProductFormModal({
             </div>
 
             <div>
-              <label className="block text-zinc-400 mb-1">Low-Stock Alert Level</label>
+              <label className="block text-zinc-300 text-sm font-medium mb-1.5">Low-Stock Alert Level</label>
               <input
                 type="number"
                 min="0"
                 value={lowStockThreshold}
                 onChange={(e) => setLowStockThreshold(e.target.value)}
-                className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none"
+                className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className={`grid ${canViewCostPrice ? "grid-cols-2" : "grid-cols-1"} gap-3 sm:gap-4`}>
             <div>
-              <label className="block text-zinc-400 mb-1">Selling Price ({currency}) *</label>
+              <label className="block text-zinc-300 text-sm font-medium mb-1.5">Selling Price ({currency}) *</label>
               <input
                 type="number"
                 step="0.01"
@@ -207,28 +209,30 @@ export default function ProductFormModal({
                 value={sellingPrice}
                 onChange={(e) => setSellingPrice(e.target.value)}
                 placeholder="450.00"
-                className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white font-semibold text-emerald-400 focus:outline-none"
+                className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white font-semibold text-emerald-400 text-base focus:outline-none"
               />
             </div>
 
-            <div>
-              <label className="block text-zinc-400 mb-1">Purchase Cost ({currency})</label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                value={costPrice}
-                onChange={(e) => setCostPrice(e.target.value)}
-                placeholder="380.00"
-                className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none"
-              />
-            </div>
+            {canViewCostPrice && (
+              <div>
+                <label className="block text-zinc-300 text-sm font-medium mb-1.5">Purchase Cost ({currency})</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={costPrice}
+                  onChange={(e) => setCostPrice(e.target.value)}
+                  placeholder="380.00"
+                  className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-base focus:outline-none"
+                />
+              </div>
+            )}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
             <div>
-              <label className="block text-zinc-400 mb-1">
-                {isEditing ? "Current Stock (Use Restock to change)" : "Initial Stock Quantity"}
+              <label className="block text-zinc-300 text-sm font-medium mb-1.5">
+                {isEditing ? "Current Stock" : "Initial Stock Quantity"}
               </label>
               <input
                 type="number"
@@ -236,48 +240,48 @@ export default function ProductFormModal({
                 disabled={isEditing}
                 value={quantityOnHand}
                 onChange={(e) => setQuantityOnHand(e.target.value)}
-                className={`w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white ${
-                  isEditing ? "opacity-40 cursor-not-allowed" : "focus:outline-none"
+                className={`w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm ${
+                  isEditing ? "opacity-50 cursor-not-allowed" : "focus:outline-none"
                 }`}
               />
             </div>
 
             <div>
-              <label className="block text-zinc-400 mb-1">Barcode / SKU (Optional)</label>
+              <label className="block text-zinc-300 text-sm font-medium mb-1.5">Barcode / SKU (Optional)</label>
               <input
                 type="text"
                 value={barcode}
                 onChange={(e) => setBarcode(e.target.value)}
                 placeholder="Scan or type code"
-                className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none font-mono"
+                className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none font-mono text-sm"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-zinc-400 mb-1">Supplier Name (Optional)</label>
+            <label className="block text-zinc-300 text-sm font-medium mb-1.5">Supplier Name (Optional)</label>
             <input
               type="text"
               value={supplier}
               onChange={(e) => setSupplier(e.target.value)}
               placeholder="e.g. Ceylon Cold Stores"
-              className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none"
+              className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none"
             />
           </div>
 
-          <div className="pt-2 flex justify-end gap-2">
+          <div className="pt-2 flex justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-4 py-2 bg-zinc-800 text-zinc-300 rounded-xl text-xs"
+              className="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-xl text-sm font-medium transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-black font-semibold rounded-xl text-xs"
+              className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-black font-semibold rounded-xl text-sm transition-colors"
             >
               {loading ? "Saving..." : isEditing ? "Save Changes" : "Create Item"}
             </button>

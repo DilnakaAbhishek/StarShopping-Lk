@@ -435,7 +435,7 @@ export default function SalesHistoryPage() {
         <ReceiptModal
           sale={selectedReceiptSale}
           currency={currency}
-          businessName={settings?.businessName || "Tharuwa Retail Store"}
+          businessName={settings?.businessName || "startshopping"}
           receiptFooter={settings?.receiptFooter}
           onClose={() => setSelectedReceiptSale(null)}
         />

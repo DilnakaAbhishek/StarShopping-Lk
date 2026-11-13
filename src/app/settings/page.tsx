@@ -18,6 +18,7 @@ import {
   AlertCircle,
   Save,
   Lock,
+  X,
 } from "lucide-react";
 
 export default function SettingsPage() {
@@ -225,17 +226,17 @@ export default function SettingsPage() {
 
       <main className="max-w-6xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6 flex-1">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            <Settings className="w-6 h-6 text-zinc-400" />
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-2.5">
+            <Settings className="w-7 h-7 text-zinc-400" />
             <span>Settings & Store Controls</span>
           </h1>
-          <p className="text-xs text-zinc-400 mt-0.5">
+          <p className="text-sm text-zinc-400 mt-1">
             Configure store profile, manage employee accounts, and download backups.
           </p>
         </div>
 
         {/* Settings Navigation Tabs */}
-        <div className="flex items-center gap-2 border-b border-zinc-800 pb-3 overflow-x-auto text-xs">
+        <div className="flex items-center gap-2 border-b border-zinc-800 pb-3 overflow-x-auto text-sm">
           {[
             { id: "store", label: "Store Info" },
             { id: "users", label: `Team Accounts (${usersList.length})` },
@@ -246,7 +247,7 @@ export default function SettingsPage() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`px-3.5 py-1.5 rounded-lg font-semibold whitespace-nowrap transition-colors ${
+              className={`px-4 py-2 rounded-xl font-semibold whitespace-nowrap transition-colors ${
                 activeTab === tab.id
                   ? "bg-zinc-200 text-black"
                   : "text-zinc-400 hover:text-white"
@@ -259,57 +260,57 @@ export default function SettingsPage() {
 
         {/* 1. STORE PROFILE */}
         {activeTab === "store" && (
-          <div className="max-w-xl bg-[#121215] border border-[#27272a] rounded-2xl p-6 space-y-4 shadow-xl">
+          <div className="max-w-xl bg-[#121215] border border-[#27272a] rounded-2xl p-6 sm:p-7 space-y-5 shadow-xl">
             {settingsSuccess && (
-              <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs rounded-xl flex items-center gap-2">
+              <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm rounded-xl flex items-center gap-2">
                 <CheckCircle className="w-4 h-4" />
                 <span>Store profile updated successfully.</span>
               </div>
             )}
 
-            <form onSubmit={handleSaveStore} className="space-y-4 text-xs">
+            <form onSubmit={handleSaveStore} className="space-y-4 text-sm">
               <div>
-                <label className="block text-zinc-400 mb-1">Store Name</label>
+                <label className="block text-zinc-300 text-sm font-medium mb-1.5">Store Name</label>
                 <input
                   type="text"
                   required
                   value={businessName}
                   onChange={(e) => setBusinessName(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-base focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 <div>
-                  <label className="block text-zinc-400 mb-1">Currency Symbol</label>
+                  <label className="block text-zinc-300 text-sm font-medium mb-1.5">Currency Symbol</label>
                   <input
                     type="text"
                     required
                     value={currency}
                     onChange={(e) => setCurrency(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none"
+                    className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-zinc-400 mb-1">Timezone</label>
+                  <label className="block text-zinc-300 text-sm font-medium mb-1.5">Timezone</label>
                   <input
                     type="text"
                     required
                     value={timezone}
                     onChange={(e) => setTimezone(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none"
+                    className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-zinc-400 mb-1">Receipt Footer Note</label>
+                <label className="block text-zinc-300 text-sm font-medium mb-1.5">Receipt Footer Note</label>
                 <input
                   type="text"
                   value={receiptFooter}
                   onChange={(e) => setReceiptFooter(e.target.value)}
                   placeholder="Thank you for shopping with us!"
-                  className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none"
+                  className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none"
                 />
               </div>
 
@@ -317,7 +318,7 @@ export default function SettingsPage() {
                 <button
                   type="submit"
                   disabled={savingSettings}
-                  className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold rounded-xl text-xs flex items-center gap-1.5"
+                  className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold rounded-xl text-sm flex items-center gap-2 transition-colors"
                 >
                   <Save className="w-4 h-4" />
                   <span>{savingSettings ? "Saving..." : "Save Store Info"}</span>
@@ -333,50 +334,50 @@ export default function SettingsPage() {
             <div className="flex justify-end">
               <button
                 onClick={() => setShowAddUser(true)}
-                className="flex items-center gap-1.5 px-4 py-2 bg-zinc-200 hover:bg-white text-black text-xs font-semibold rounded-xl"
+                className="flex items-center gap-2 px-4 py-2.5 bg-zinc-200 hover:bg-white text-black text-sm font-semibold rounded-xl transition-colors"
               >
-                <UserPlus className="w-4 h-4" />
+                <UserPlus className="w-4 h-4 stroke-[2.5]" />
                 <span>Add User Account</span>
               </button>
             </div>
 
             <div className="bg-[#121215] border border-[#27272a] rounded-2xl overflow-hidden shadow-xl">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-[#18181c] text-zinc-400 border-b border-[#27272a]">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-[#18181c] text-zinc-300 border-b border-[#27272a]">
                   <tr>
-                    <th className="py-3 px-4 font-medium">Username</th>
-                    <th className="py-3 px-4 font-medium">Name</th>
-                    <th className="py-3 px-4 font-medium">Role</th>
-                    <th className="py-3 px-4 font-medium text-center">Status</th>
-                    <th className="py-3 px-4 font-medium text-right">Action</th>
+                    <th className="py-3.5 px-4 font-semibold">Username</th>
+                    <th className="py-3.5 px-4 font-semibold">Name</th>
+                    <th className="py-3.5 px-4 font-semibold">Role</th>
+                    <th className="py-3.5 px-4 font-semibold text-center">Status</th>
+                    <th className="py-3.5 px-4 font-semibold text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800/60 text-zinc-200">
                   {usersList.map((u) => (
-                    <tr key={u.id} className="hover:bg-zinc-800/30">
-                      <td className="py-3.5 px-4 font-mono font-semibold text-white">
+                    <tr key={u.id} className="hover:bg-zinc-800/30 transition-colors">
+                      <td className="py-4 px-4 font-mono font-semibold text-white text-sm">
                         @{u.username}
                       </td>
-                      <td className="py-3.5 px-4">{u.name}</td>
-                      <td className="py-3.5 px-4">
-                        <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-zinc-800 text-zinc-300">
+                      <td className="py-4 px-4 font-medium text-white text-base">{u.name}</td>
+                      <td className="py-4 px-4">
+                        <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-800 text-zinc-300">
                           {u.role}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-center">
+                      <td className="py-4 px-4 text-center">
                         <span
-                          className={`text-xs font-medium ${
+                          className={`text-sm font-semibold ${
                             u.isActive ? "text-emerald-400" : "text-rose-400"
                           }`}
                         >
                           {u.isActive ? "Active" : "Disabled"}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-right">
+                      <td className="py-4 px-4 text-right">
                         {u.id !== user?.id && (
                           <button
                             onClick={() => handleToggleUser(u)}
-                            className="text-xs text-zinc-400 hover:text-white"
+                            className="text-sm font-medium text-zinc-400 hover:text-white px-2.5 py-1 rounded hover:bg-zinc-800 transition-colors"
                           >
                             {u.isActive ? "Disable" : "Enable"}
                           </button>
@@ -392,9 +393,9 @@ export default function SettingsPage() {
 
         {/* 3. DATABASE BACKUP */}
         {activeTab === "backup" && (
-          <div className="max-w-xl bg-[#121215] border border-[#27272a] rounded-2xl p-6 space-y-4 shadow-xl">
-            <h3 className="text-sm font-semibold text-white">One-Click Database Backup</h3>
-            <p className="text-xs text-zinc-400 leading-relaxed">
+          <div className="max-w-xl bg-[#121215] border border-[#27272a] rounded-2xl p-6 sm:p-7 space-y-4 shadow-xl">
+            <h3 className="text-base font-semibold text-white">One-Click Database Backup</h3>
+            <p className="text-sm text-zinc-400 leading-relaxed">
               Download a complete snapshot of all products, stock history, sales, and expenses to your computer.
             </p>
 
@@ -402,13 +403,13 @@ export default function SettingsPage() {
               <a
                 href="/api/backup"
                 download
-                className="flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold rounded-xl text-xs transition-colors"
+                className="flex items-center justify-center gap-2 px-5 py-3 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold rounded-xl text-sm transition-colors"
               >
                 <Download className="w-4 h-4" />
                 <span>Download Backup (.json)</span>
               </a>
 
-              <label className="flex items-center justify-center gap-2 px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-white font-medium rounded-xl text-xs cursor-pointer transition-colors">
+              <label className="flex items-center justify-center gap-2 px-5 py-3 bg-zinc-800 hover:bg-zinc-700 text-white font-medium rounded-xl text-sm cursor-pointer transition-colors">
                 <Upload className="w-4 h-4" />
                 <span>{restoring ? "Restoring..." : "Restore from Backup"}</span>
                 <input
@@ -422,7 +423,7 @@ export default function SettingsPage() {
             </div>
 
             {restoreMsg && (
-              <div className="p-3 bg-zinc-800 text-xs text-zinc-200 rounded-xl mt-3">
+              <div className="p-3.5 bg-zinc-800 text-sm text-zinc-200 rounded-xl mt-3">
                 {restoreMsg}
               </div>
             )}
@@ -432,30 +433,30 @@ export default function SettingsPage() {
         {/* 4. ACTIVITY AUDIT LOG */}
         {activeTab === "audit" && (
           <div className="bg-[#121215] border border-[#27272a] rounded-2xl overflow-hidden shadow-xl">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#18181c] text-zinc-400 border-b border-[#27272a]">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-[#18181c] text-zinc-300 border-b border-[#27272a]">
                 <tr>
-                  <th className="py-3 px-4 font-medium">Time</th>
-                  <th className="py-3 px-4 font-medium">Action</th>
-                  <th className="py-3 px-4 font-medium">User</th>
-                  <th className="py-3 px-4 font-medium">Details</th>
+                  <th className="py-3.5 px-4 font-semibold">Time</th>
+                  <th className="py-3.5 px-4 font-semibold">Action</th>
+                  <th className="py-3.5 px-4 font-semibold">User</th>
+                  <th className="py-3.5 px-4 font-semibold">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-800/60 text-zinc-200">
                 {auditLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-zinc-800/30">
-                    <td className="py-3 px-4 text-zinc-400 whitespace-nowrap font-mono text-[11px]">
+                  <tr key={log.id} className="hover:bg-zinc-800/30 transition-colors">
+                    <td className="py-3.5 px-4 text-zinc-400 whitespace-nowrap font-mono text-xs">
                       {formatDate(log.createdAt, true)}
                     </td>
-                    <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-zinc-800 text-zinc-300">
+                    <td className="py-3.5 px-4">
+                      <span className="px-2 py-0.5 rounded text-xs font-mono bg-zinc-800 text-zinc-300">
                         {log.action}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-zinc-300">
+                    <td className="py-3.5 px-4 text-zinc-300 text-sm font-medium">
                       {log.user?.name || "System"}
                     </td>
-                    <td className="py-3 px-4 text-zinc-400 max-w-md truncate">
+                    <td className="py-3.5 px-4 text-zinc-400 text-sm max-w-md truncate">
                       {log.details}
                     </td>
                   </tr>
@@ -467,49 +468,49 @@ export default function SettingsPage() {
 
         {/* 5. CHANGE PASSWORD */}
         {activeTab === "security" && (
-          <div className="max-w-md bg-[#121215] border border-[#27272a] rounded-2xl p-6 space-y-4 shadow-xl">
-            <h3 className="text-sm font-semibold text-white">Update Your Password</h3>
+          <div className="max-w-md bg-[#121215] border border-[#27272a] rounded-2xl p-6 sm:p-7 space-y-4 shadow-xl">
+            <h3 className="text-base font-semibold text-white">Update Your Password</h3>
 
             {passSuccess && (
-              <div className="p-3 bg-emerald-500/10 text-emerald-400 text-xs rounded-xl flex items-center gap-2">
+              <div className="p-3.5 bg-emerald-500/10 text-emerald-400 text-sm rounded-xl flex items-center gap-2">
                 <CheckCircle className="w-4 h-4" />
                 <span>Password updated successfully.</span>
               </div>
             )}
 
             {passError && (
-              <div className="p-3 bg-rose-500/10 text-rose-400 text-xs rounded-xl flex items-center gap-2">
+              <div className="p-3.5 bg-rose-500/10 text-rose-400 text-sm rounded-xl flex items-center gap-2">
                 <AlertCircle className="w-4 h-4" />
                 <span>{passError}</span>
               </div>
             )}
 
-            <form onSubmit={handleChangePassword} className="space-y-3 text-xs">
+            <form onSubmit={handleChangePassword} className="space-y-4 text-sm">
               <div>
-                <label className="block text-zinc-400 mb-1">Current Password</label>
+                <label className="block text-zinc-300 text-sm font-medium mb-1.5">Current Password</label>
                 <input
                   type="password"
                   required
                   value={currentPass}
                   onChange={(e) => setCurrentPass(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none"
+                  className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-base focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-zinc-400 mb-1">New Password</label>
+                <label className="block text-zinc-300 text-sm font-medium mb-1.5">New Password</label>
                 <input
                   type="password"
                   required
                   value={newPass}
                   onChange={(e) => setNewPass(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none"
+                  className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-base focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="px-4 py-2 bg-zinc-200 hover:bg-white text-black font-semibold rounded-xl text-xs"
+                className="px-5 py-2.5 bg-zinc-200 hover:bg-white text-black font-semibold rounded-xl text-sm transition-colors"
               >
                 Change Password
               </button>
@@ -521,20 +522,20 @@ export default function SettingsPage() {
       {/* Add User Modal */}
       {showAddUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-[#121215] border border-[#27272a] rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
-              <h3 className="text-sm font-semibold text-white">New User Account</h3>
+          <div className="bg-[#121215] border border-[#27272a] rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+              <h3 className="text-base font-semibold text-white">New User Account</h3>
               <button
                 onClick={() => setShowAddUser(false)}
-                className="text-zinc-400 hover:text-white"
+                className="text-zinc-400 hover:text-white p-1"
               >
-                &times;
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateUser} className="space-y-3 text-xs">
+            <form onSubmit={handleCreateUser} className="space-y-4 text-sm">
               <div>
-                <label className="block text-zinc-400 mb-1">Username *</label>
+                <label className="block text-zinc-300 text-sm font-medium mb-1.5">Username *</label>
                 <input
                   type="text"
                   required
@@ -542,59 +543,59 @@ export default function SettingsPage() {
                   placeholder="e.g. kasun2"
                   value={newUsername}
                   onChange={(e) => setNewUsername(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none"
+                  className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-base focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block text-zinc-400 mb-1">Full Name *</label>
+                <label className="block text-zinc-300 text-sm font-medium mb-1.5">Full Name *</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Kasun Jayasuriya"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none"
+                  className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-base focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block text-zinc-400 mb-1">Role</label>
+                <label className="block text-zinc-300 text-sm font-medium mb-1.5">Role</label>
                 <select
                   value={newRole}
                   onChange={(e) => setNewRole(e.target.value as any)}
-                  className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none"
+                  className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none"
                 >
                   <option value="STAFF">SHOP STAFF (Record sales, view stock)</option>
-                  <option value="MANAGER">STORE MANAGER (Inventory, costs, expenses)</option>
-                  <option value="OWNER">OWNER (Full access)</option>
+                  <option value="MANAGER">SHOP HELPER / MANAGER (Manage stock, override sales, record expenses)</option>
+                  <option value="OWNER">OWNER (Full access, costs & settings)</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-zinc-400 mb-1">Password *</label>
+                <label className="block text-zinc-300 text-sm font-medium mb-1.5">Password *</label>
                 <input
                   type="password"
                   required
                   placeholder="••••••••"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none"
+                  className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-base focus:outline-none"
                 />
               </div>
 
-              <div className="pt-2 flex justify-end gap-2">
+              <div className="pt-2 flex justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={() => setShowAddUser(false)}
-                  className="px-4 py-2 bg-zinc-800 text-zinc-300 rounded-xl text-xs"
+                  className="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-xl text-sm font-medium transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={userLoading}
-                  className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold rounded-xl text-xs"
+                  className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold rounded-xl text-sm transition-colors"
                 >
                   {userLoading ? "Saving..." : "Create User"}
                 </button>

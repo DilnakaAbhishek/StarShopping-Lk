@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
       metadata: {
         timestamp: new Date().toISOString(),
         version: "1.0",
-        app: "Tharuwa POS",
+        app: "startshopping POS",
         exportedBy: user.username,
       },
       settings: await prisma.systemSetting.findMany(),

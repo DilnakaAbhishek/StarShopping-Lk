@@ -3,8 +3,8 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 
 export const metadata: Metadata = {
-  title: "Tharuwa POS & Inventory",
-  description: "Internal Retail Inventory & Daily Profit/Loss Management System",
+  title: "startshopping | Inventory & Daily Profit Management",
+  description: "Internal Retail Inventory & Daily Profit/Loss Management System for startshopping",
 };
 
 export default function RootLayout({

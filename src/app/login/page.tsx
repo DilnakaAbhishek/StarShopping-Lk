@@ -49,43 +49,43 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-[#09090b] flex flex-col justify-center items-center p-4 text-zinc-100">
-      <div className="w-full max-w-sm space-y-6">
+      <div className="w-full max-w-sm sm:max-w-md space-y-6">
         {/* Brand Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-            <Store className="w-6 h-6" />
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+            <Store className="w-7 h-7" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">
-            Tharuwa Retail Store
+          <h1 className="text-3xl font-extrabold tracking-tight text-white">
+            startshopping
           </h1>
-          <p className="text-xs text-zinc-500">
-            Inventory & Sales Management
+          <p className="text-sm text-zinc-400">
+            Internal Stock & Sales Management
           </p>
         </div>
 
         {/* Login Box */}
-        <div className="bg-[#121215] border border-[#27272a] rounded-2xl p-6 sm:p-7 shadow-2xl space-y-4">
-          <div className="border-b border-zinc-800 pb-3">
-            <h2 className="text-sm font-semibold text-white">Sign in to your account</h2>
-            <p className="text-xs text-zinc-500 mt-0.5">
-              Internal store staff only.
+        <div className="bg-[#121215] border border-[#27272a] rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5">
+          <div className="border-b border-zinc-800 pb-3.5">
+            <h2 className="text-base font-semibold text-white">Sign in to your account</h2>
+            <p className="text-sm text-zinc-400 mt-0.5">
+              Authorized staff and manager access only.
             </p>
           </div>
 
           {error && (
-            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-start gap-2 text-xs text-rose-300">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400 mt-0.5" />
+            <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-start gap-2 text-sm text-rose-300">
+              <AlertCircle className="w-5 h-5 shrink-0 text-rose-400 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
 
-          <form onSubmit={handleLogin} className="space-y-3 text-xs">
+          <form onSubmit={handleLogin} className="space-y-4 text-sm">
             <div>
-              <label className="block text-zinc-400 mb-1">
+              <label className="block text-zinc-300 font-medium text-sm mb-1.5">
                 Username
               </label>
               <div className="relative">
-                <User className="w-4 h-4 text-zinc-500 absolute left-3 top-2.5" />
+                <User className="w-5 h-5 text-zinc-500 absolute left-3.5 top-3.5" />
                 <input
                   type="text"
                   required
@@ -93,24 +93,24 @@ export default function LoginPage() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="e.g. owner, staff, helper"
-                  className="w-full pl-9 pr-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-xs placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
+                  className="w-full pl-11 pr-4 py-3 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-base placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-zinc-400 mb-1">
+              <label className="block text-zinc-300 font-medium text-sm mb-1.5">
                 Password
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-zinc-500 absolute left-3 top-2.5" />
+                <Lock className="w-5 h-5 text-zinc-500 absolute left-3.5 top-3.5" />
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full pl-9 pr-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-xs placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
+                  className="w-full pl-11 pr-4 py-3 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-base placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
@@ -118,43 +118,43 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-3 py-2.5 px-4 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold rounded-xl text-xs transition-all flex items-center justify-center gap-2 shadow-sm"
+              className="w-full mt-2 py-3 px-4 bg-emerald-500 hover:bg-emerald-400 text-black font-bold rounded-xl text-base transition-all flex items-center justify-center gap-2 shadow-sm"
             >
               {loading ? (
                 <span>Signing in...</span>
               ) : (
                 <>
                   <span>Sign In</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-5 h-5" />
                 </>
               )}
             </button>
           </form>
 
           {/* Quick Credential Fillers */}
-          <div className="pt-3 border-t border-zinc-800">
-            <span className="text-[11px] text-zinc-500 block mb-2">Click to fill account:</span>
-            <div className="grid grid-cols-3 gap-1.5 text-center">
+          <div className="pt-4 border-t border-zinc-800">
+            <span className="text-xs text-zinc-400 block mb-2 font-medium">Click to fill account:</span>
+            <div className="grid grid-cols-3 gap-2 text-center">
               <button
                 type="button"
                 onClick={() => quickFill("owner", "OwnerPass@2026")}
-                className="py-1.5 px-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-lg text-xs font-medium text-zinc-300 transition-colors"
+                className="py-2 px-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl text-sm font-semibold text-zinc-200 transition-colors"
               >
                 Owner
               </button>
               <button
                 type="button"
                 onClick={() => quickFill("staff", "StaffPass@2026")}
-                className="py-1.5 px-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-lg text-xs font-medium text-zinc-300 transition-colors"
+                className="py-2 px-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl text-sm font-semibold text-zinc-200 transition-colors"
               >
                 Staff
               </button>
               <button
                 type="button"
                 onClick={() => quickFill("helper", "HelperPass@2026")}
-                className="py-1.5 px-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-lg text-xs font-medium text-zinc-300 transition-colors"
+                className="py-2 px-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl text-sm font-semibold text-zinc-200 transition-colors"
               >
-                Manager
+                Helper
               </button>
             </div>
           </div>

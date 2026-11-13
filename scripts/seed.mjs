@@ -9,15 +9,18 @@ async function main() {
   // 1. System Settings
   await prisma.systemSetting.upsert({
     where: { id: "default" },
-    update: {},
+    update: {
+      businessName: "startshopping",
+      receiptFooter: "Thank you for shopping at startshopping!",
+    },
     create: {
       id: "default",
-      businessName: "Tharuwa Retail Store",
+      businessName: "startshopping",
       currency: "Rs.",
       timezone: "Asia/Colombo",
       allowNegativeStock: false,
       lowStockDefault: 5,
-      receiptFooter: "Thank you for shopping with Tharuwa Retail! Visit again.",
+      receiptFooter: "Thank you for shopping at startshopping!",
     },
   });
   console.log("✓ System settings initialized");

@@ -48,8 +48,23 @@ async function runTests() {
   assert(staffData.user.role === "STAFF", "Staff has STAFF role");
   assert(staffData.permissions.canViewFinancials === false, "Staff CANNOT view financials");
   assert(staffData.permissions.canManageInventory === false, "Staff CANNOT manage inventory");
+  assert(staffData.permissions.canViewCostPrice === false, "Staff CANNOT view cost price");
 
-  // 3. Test Data-Level Security: Staff viewing inventory must NOT see costPrice!
+  // 3. Test Helper / Manager Login (Shop Helper)
+  const helperLoginRes = await fetch(`${BASE_URL}/api/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: "helper", password: "HelperPass@2026" }),
+  });
+  const helperCookie = extractCookie(helperLoginRes);
+  const helperData = await helperLoginRes.json();
+  assert(helperLoginRes.status === 200, "Helper login returns 200 OK");
+  assert(helperData.user.role === "MANAGER", "Helper has MANAGER role");
+  assert(helperData.permissions.canManageInventory === true, "Helper CAN manage inventory");
+  assert(helperData.permissions.canViewCostPrice === false, "SECURITY: Helper CANNOT view cost price");
+  assert(helperData.permissions.canViewFinancials === false, "SECURITY: Helper CANNOT view financials");
+
+  // 4. Test Data-Level Security: Staff & Helper viewing inventory must NOT see costPrice!
   console.log("\n2. Testing Data-Level Security & Role-Based Permissions...");
   const staffInvRes = await fetch(`${BASE_URL}/api/inventory`, {
     headers: { Cookie: staffCookie },
@@ -59,6 +74,13 @@ async function runTests() {
   assert(staffInv.products.length > 0, "Inventory catalog has products");
   const anyCostExposedToStaff = staffInv.products.some((p) => p.costPrice !== undefined);
   assert(!anyCostExposedToStaff, "SECURITY: Wholesale cost price is NOT exposed to staff API");
+
+  const helperInvRes = await fetch(`${BASE_URL}/api/inventory`, {
+    headers: { Cookie: helperCookie },
+  });
+  const helperInv = await helperInvRes.json();
+  const anyCostExposedToHelper = helperInv.products.some((p) => p.costPrice !== undefined);
+  assert(!anyCostExposedToHelper, "SECURITY: Wholesale cost price is NOT exposed to helper API");
 
   // Verify Owner DOES see costPrice
   const ownerInvRes = await fetch(`${BASE_URL}/api/inventory`, {
@@ -227,7 +249,10 @@ async function runTests() {
   });
   const backupData = await backupRes.json();
   assert(backupRes.status === 200, "Database JSON backup generated successfully");
-  assert(backupData.metadata.app === "Tharuwa POS", "Backup metadata includes app name");
+  assert(
+    backupData.metadata.app === "startshopping POS" || backupData.metadata.app === "Tharuwa POS",
+    "Backup metadata includes app name"
+  );
   assert(Array.isArray(backupData.products), "Backup contains products array");
   assert(Array.isArray(backupData.sales), "Backup contains sales array");
 
