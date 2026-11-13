@@ -150,12 +150,12 @@ model AuditLog {
 
 model SystemSetting {
   id                 String   @id @default("default")
-  businessName       String   @default("Tharuwa Retail Store")
+  businessName       String   @default("startshopping")
   currency           String   @default("Rs.")
   timezone           String   @default("Asia/Colombo")
   allowNegativeStock Boolean  @default(false)
   lowStockDefault    Float    @default(5)
-  receiptFooter      String?  @default("Thank you for your business!")
+  receiptFooter      String?  @default("Thank you for shopping at startshopping!")
   updatedAt          DateTime @updatedAt
 }
 

@@ -43,11 +43,46 @@ export default function ProductFormModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [categoryList, setCategoryList] = useState(categories);
+  const [showNewCatInput, setShowNewCatInput] = useState(false);
+  const [newCatName, setNewCatName] = useState("");
+  const [creatingCat, setCreatingCat] = useState(false);
+
   useEffect(() => {
-    if (!categoryId && categories.length > 0) {
-      setCategoryId(categories[0].id);
+    setCategoryList(categories);
+  }, [categories]);
+
+  useEffect(() => {
+    if (!categoryId && categoryList.length > 0) {
+      setCategoryId(categoryList[0].id);
     }
-  }, [categories, categoryId]);
+  }, [categoryList, categoryId]);
+
+  const handleCreateCategory = async () => {
+    if (!newCatName.trim()) return;
+    setCreatingCat(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/inventory/categories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newCatName.trim() }),
+      });
+      const d = await res.json();
+      if (res.ok && d.category) {
+        setCategoryList((prev) => [...prev, d.category]);
+        setCategoryId(d.category.id);
+        setShowNewCatInput(false);
+        setNewCatName("");
+      } else {
+        setError(d.error || "Failed to add category");
+      }
+    } catch {
+      setError("Network error adding category");
+    } finally {
+      setCreatingCat(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -172,18 +207,49 @@ export default function ProductFormModal({
 
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
             <div>
-              <label className="block text-zinc-300 text-sm font-medium mb-1.5">Category *</label>
-              <select
-                value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none"
-              >
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-zinc-300 text-sm font-medium">Category *</label>
+                <button
+                  type="button"
+                  onClick={() => setShowNewCatInput(!showNewCatInput)}
+                  className="text-xs text-emerald-400 hover:text-emerald-300 font-medium"
+                >
+                  {showNewCatInput ? "Cancel" : "+ New"}
+                </button>
+              </div>
+
+              {showNewCatInput ? (
+                <div className="flex gap-1.5">
+                  <input
+                    type="text"
+                    autoFocus
+                    placeholder="Category name"
+                    value={newCatName}
+                    onChange={(e) => setNewCatName(e.target.value)}
+                    className="w-full px-2.5 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-emerald-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleCreateCategory}
+                    disabled={creatingCat || !newCatName.trim()}
+                    className="px-3 py-2 bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold rounded-xl transition-colors shrink-0"
+                  >
+                    {creatingCat ? "..." : "Add"}
+                  </button>
+                </div>
+              ) : (
+                <select
+                  value={categoryId}
+                  onChange={(e) => setCategoryId(e.target.value)}
+                  className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none"
+                >
+                  {categoryList.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
 
             <div>
