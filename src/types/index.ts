@@ -85,3 +85,4 @@ export function getPermissions(role: UserRole): RolePermissions {
       };
   }
 }
+

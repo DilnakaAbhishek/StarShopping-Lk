@@ -239,3 +239,4 @@ Run `crontab -e` on the server and add:
 
 ### Security Audit Trail (`/audit`)
 - Complete historical audit log recording logins, failed password attempts, sale creations, voids, price adjustments, inventory changes, and user permission modifications with IP addresses and timestamps.
+

@@ -158,3 +158,4 @@ model SystemSetting {
   receiptFooter      String?  @default("Thank you for your business!")
   updatedAt          DateTime @updatedAt
 }
+

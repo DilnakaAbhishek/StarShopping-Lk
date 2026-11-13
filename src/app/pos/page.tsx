@@ -573,9 +573,12 @@ export default function PosPage() {
               )}
             </div>
 
-            {/* Payment Method Selector */}
+            {/* Payment Method Selector (Manual Internal Record) */}
             <div>
-              <label className="block text-xs text-slate-300 mb-1">Payment Method</label>
+              <div className="flex items-center justify-between text-xs text-slate-300 mb-1">
+                <span>Payment Settlement (Manual Record)</span>
+                <span className="text-[10px] text-slate-500 font-mono">No gateway needed</span>
+              </div>
               <div className="grid grid-cols-4 gap-1.5 text-xs">
                 {(["CASH", "CARD", "BANK_TRANSFER", "OTHER"] as const).map((method) => (
                   <button
@@ -588,7 +591,7 @@ export default function PosPage() {
                         : "bg-[#161b26] border border-[#242c3d] text-slate-300 hover:bg-[#1c2230]"
                     }`}
                   >
-                    {method === "BANK_TRANSFER" ? "Bank" : method}
+                    {method === "BANK_TRANSFER" ? "Bank" : method === "CARD" ? "Card (Manual)" : method}
                   </button>
                 ))}
               </div>
@@ -687,7 +690,7 @@ export default function PosPage() {
               ) : (
                 <>
                   <CheckCircle className="w-4 h-4" />
-                  <span>Confirm Sale ({formatCurrency(netTotal, currency)})</span>
+                  <span>Confirm & Deduct Stock ({formatCurrency(netTotal, currency)})</span>
                 </>
               )}
             </button>
@@ -708,3 +711,4 @@ export default function PosPage() {
     </div>
   );
 }
+
