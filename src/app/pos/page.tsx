@@ -16,6 +16,7 @@ import {
   RotateCcw,
   Tag,
   Check,
+  Barcode,
 } from "lucide-react";
 import ReceiptModal from "@/components/ReceiptModal";
 
@@ -35,6 +36,7 @@ export default function PosPage() {
 
   // Cart
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [trackingNumber, setTrackingNumber] = useState<string>("");
   const [showExtras, setShowExtras] = useState(false);
   const [discountAmount, setDiscountAmount] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<"CASH" | "CARD" | "BANK_TRANSFER" | "OTHER">("CASH");
@@ -112,6 +114,7 @@ export default function PosPage() {
 
   const clearCart = () => {
     setCart([]);
+    setTrackingNumber("");
     setDiscountAmount("");
     setSaleNotes("");
     setManagerOverride(false);
@@ -155,6 +158,7 @@ export default function PosPage() {
     setSubmitting(true);
     try {
       const payload = {
+        trackingNumber: trackingNumber.trim() || undefined,
         items: cart.map((i) => ({
           productId: i.product.id,
           quantity: i.quantity,
@@ -378,6 +382,24 @@ export default function PosPage() {
                 <span>{errorMessage}</span>
               </div>
             )}
+
+            {/* Manual Tracking Number / Order # Input */}
+            <div>
+              <label className="block text-xs text-zinc-300 font-semibold mb-1.5 flex items-center justify-between">
+                <span className="flex items-center gap-1.5">
+                  <Barcode className="w-3.5 h-3.5 text-sky-400" />
+                  Tracking / Order Number
+                </span>
+                <span className="text-[11px] text-zinc-500 font-normal">Leave blank to auto-generate</span>
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. TRK12345 or courier #"
+                value={trackingNumber}
+                onChange={(e) => setTrackingNumber(e.target.value)}
+                className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm font-mono placeholder-zinc-600 focus:outline-none focus:border-sky-500"
+              />
+            </div>
 
             {/* Optional Discount Toggle */}
             <div className="flex items-center justify-between text-sm">

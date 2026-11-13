@@ -13,6 +13,8 @@ const saleItemInputSchema = z.object({
 });
 
 const saleCreateSchema = z.object({
+  saleNumber: z.string().trim().optional().nullable(),
+  trackingNumber: z.string().trim().optional().nullable(),
   items: z.array(saleItemInputSchema).min(1, "At least one product must be added to the sale"),
   discountType: z.enum(["NONE", "PERCENT", "FIXED"]).default("NONE"),
   discountValue: z.number().min(0).default(0),
@@ -131,6 +133,8 @@ export async function POST(req: NextRequest) {
       notes,
       managerOverride,
       managerOverrideNote,
+      trackingNumber,
+      saleNumber: inputSaleNumber,
     } = result.data;
 
     // Check manager authorization if managerOverride is requested
@@ -232,17 +236,28 @@ export async function POST(req: NextRequest) {
       const finalTotalAmount = Math.max(0, itemsSubtotal - calculatedDiscount);
       const overallGrossProfit = finalTotalAmount - totalCostSum;
 
-      // Generate invoice number: INV-YYYYMMDD-XXXX
-      const today = new Date();
-      const datePrefix = today.toISOString().slice(0, 10).replace(/-/g, "");
-      const countToday = await tx.sale.count({
-        where: {
-          createdAt: {
-            gte: new Date(today.getFullYear(), today.getMonth(), today.getDate()),
+      // Determine tracking / invoice number
+      let saleNumber = (trackingNumber || inputSaleNumber || "").trim();
+
+      if (saleNumber) {
+        const existing = await tx.sale.findUnique({
+          where: { saleNumber },
+        });
+        if (existing) {
+          throw new Error(`Tracking / Invoice number '${saleNumber}' already exists.`);
+        }
+      } else {
+        const today = new Date();
+        const datePrefix = today.toISOString().slice(0, 10).replace(/-/g, "");
+        const countToday = await tx.sale.count({
+          where: {
+            createdAt: {
+              gte: new Date(today.getFullYear(), today.getMonth(), today.getDate()),
+            },
           },
-        },
-      });
-      const saleNumber = `INV-${datePrefix}-${String(countToday + 1).padStart(4, "0")}`;
+        });
+        saleNumber = `INV-${datePrefix}-${String(countToday + 1).padStart(4, "0")}`;
+      }
 
       const change = amountPaid > 0 ? Math.max(0, amountPaid - finalTotalAmount) : 0;
 

@@ -396,7 +396,7 @@ export default function FinancesAndReportsPage() {
               <table className="w-full text-left text-sm">
                 <thead className="bg-[#18181c] text-zinc-300 border-b border-[#27272a]">
                   <tr>
-                    <th className="py-3.5 px-4 font-semibold">Invoice #</th>
+                    <th className="py-3.5 px-4 font-semibold">Tracking / Invoice #</th>
                     <th className="py-3.5 px-4 font-semibold">Date</th>
                     <th className="py-3.5 px-4 font-semibold">Items</th>
                     <th className="py-3.5 px-4 font-semibold text-right">Amount</th>

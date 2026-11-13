@@ -64,7 +64,7 @@ export default function ReceiptModal({
               </h2>
               <div className="text-xs text-gray-600">INTERNAL RETAIL SALE RECEIPT</div>
               <div className="text-xs text-gray-800 font-semibold mt-1">
-                INVOICE: {sale.saleNumber}
+                TRACKING / INVOICE: {sale.saleNumber}
               </div>
               <div className="text-xs text-gray-500">
                 {formatDate(sale.createdAt, true)}
