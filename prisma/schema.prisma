@@ -1,0 +1,160 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String    @id @default(cuid())
+  username     String    @unique
+  name         String
+  passwordHash String
+  role         String    // "OWNER" | "MANAGER" | "STAFF"
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  sales          Sale[]
+  stockMovements StockMovement[]
+  expenses       Expense[]
+  auditLogs      AuditLog[]
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  products Product[]
+}
+
+model Product {
+  id                String   @id @default(cuid())
+  name              String
+  sku               String?  @unique
+  barcode           String?  @unique
+  categoryId        String
+  category          Category @relation(fields: [categoryId], references: [id])
+  quantityOnHand    Float    @default(0)
+  costPrice         Float    @default(0) // Purchase cost per unit
+  sellingPrice      Float    @default(0) // Default selling price per unit
+  lowStockThreshold Float    @default(5)
+  supplier          String?
+  notes             String?
+  isArchived        Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  saleItems      SaleItem[]
+  stockMovements StockMovement[]
+}
+
+model StockMovement {
+  id             String   @id @default(cuid())
+  productId      String
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  type           String   // "INITIAL" | "RESTOCK" | "SALE" | "SALE_VOID" | "ADJUSTMENT_DAMAGE" | "ADJUSTMENT_CORRECTION" | "ADJUSTMENT_EXPIRED" | "RETURN"
+  quantityChange Float    // + positive or - negative
+  quantityBefore Float
+  quantityAfter  Float
+  unitCost       Float?   // Unit cost at this movement
+  reference      String?  // Invoice #, Sale #, etc.
+  reason         String?  // Detailed notes/reason
+  createdById    String?
+  createdBy      User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt      DateTime @default(now())
+}
+
+model Sale {
+  id                  String     @id @default(cuid())
+  saleNumber          String     @unique // e.g. INV-20261113-0001
+  subtotal            Float      // Sum of item subtotals before global discount
+  discountType        String     @default("NONE") // "NONE" | "PERCENT" | "FIXED"
+  discountValue       Float      @default(0)
+  totalDiscount       Float      @default(0)
+  totalAmount         Float      // Final charged: subtotal - totalDiscount
+  totalCost           Float      // Sum of recorded historical unitCost * quantity
+  grossProfit         Float      // totalAmount - totalCost
+  paymentMethod       String     @default("CASH") // "CASH" | "CARD" | "BANK_TRANSFER" | "SPLIT" | "OTHER"
+  amountPaid          Float      @default(0)
+  changeGiven         Float      @default(0)
+  status              String     @default("COMPLETED") // "COMPLETED" | "VOIDED"
+  voidReason          String?
+  voidedAt            DateTime?
+  voidedById          String?
+  notes               String?
+  isManagerOverride   Boolean    @default(false)
+  managerOverrideNote String?
+  createdById         String
+  createdBy           User       @relation(fields: [createdById], references: [id])
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  items SaleItem[]
+}
+
+model SaleItem {
+  id             String  @id @default(cuid())
+  saleId         String
+  sale           Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productId      String
+  product        Product @relation(fields: [productId], references: [id])
+  productName    String  // Snapshot of name at time of sale
+  quantity       Float
+  unitCost       Float   // Snapshot unit purchase cost at time of sale - immutable for accurate historical COGS
+  originalPrice  Float   // Original catalog price
+  unitPrice      Float   // Actual selling price charged
+  discount       Float   @default(0) // Item-level discount
+  subtotal       Float   // (quantity * unitPrice) - discount
+  totalCost      Float   // quantity * unitCost
+  grossProfit    Float   // subtotal - totalCost
+  isCostEstimated Boolean @default(false) // True if unitCost was 0 or unrecorded
+}
+
+model Expense {
+  id            String   @id @default(cuid())
+  expenseNumber String   @unique // e.g. EXP-20261113-0001
+  amount        Float
+  date          DateTime @default(now())
+  category      String   // "RENT" | "UTILITIES" | "SALARIES_WAGES" | "SUPPLIES" | "INVENTORY_PURCHASE" | "TRANSPORT" | "MAINTENANCE" | "MISCELLANEOUS" | "CASH_DRAW"
+  type          String   @default("EXPENSE") // "EXPENSE" | "CASH_OUTFLOW" | "CASH_INFLOW"
+  paymentMethod String   @default("CASH") // "CASH" | "CARD" | "BANK_TRANSFER" | "OTHER"
+  receiptRef    String?
+  notes         String?
+  isVoided      Boolean  @default(false)
+  voidReason    String?
+  createdById   String
+  createdBy     User     @relation(fields: [createdById], references: [id])
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  action     String   // e.g. "LOGIN_SUCCESS", "SALE_CREATE", "STOCK_ADJUSTMENT"
+  entityType String   // "USER" | "PRODUCT" | "STOCK" | "SALE" | "EXPENSE" | "SYSTEM"
+  entityId   String?
+  details    String   // JSON or descriptive summary
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+}
+
+model SystemSetting {
+  id                 String   @id @default("default")
+  businessName       String   @default("Tharuwa Retail Store")
+  currency           String   @default("Rs.")
+  timezone           String   @default("Asia/Colombo")
+  allowNegativeStock Boolean  @default(false)
+  lowStockDefault    Float    @default(5)
+  receiptFooter      String?  @default("Thank you for your business!")
+  updatedAt          DateTime @updatedAt
+}
