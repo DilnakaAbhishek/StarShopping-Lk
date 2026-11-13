@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { X, Package, AlertCircle } from "lucide-react";
+import React, { useState } from "react";
+import { X } from "lucide-react";
 
 interface ProductFormModalProps {
   product?: any | null;
-  categories: any[];
+  categories?: any[];
   currency: string;
   canViewCostPrice?: boolean;
   onClose: () => void;
@@ -14,7 +14,6 @@ interface ProductFormModalProps {
 
 export default function ProductFormModal({
   product,
-  categories,
   currency,
   canViewCostPrice = true,
   onClose,
@@ -23,9 +22,6 @@ export default function ProductFormModal({
   const isEditing = Boolean(product);
 
   const [name, setName] = useState(product?.name || "");
-  const [sku, setSku] = useState(product?.sku || "");
-  const [barcode, setBarcode] = useState(product?.barcode || "");
-  const [categoryId, setCategoryId] = useState(product?.categoryId || categories[0]?.id || "");
   const [quantityOnHand, setQuantityOnHand] = useState(
     product ? String(product.quantityOnHand) : "0"
   );
@@ -33,56 +29,14 @@ export default function ProductFormModal({
     product?.costPrice !== undefined ? String(product.costPrice) : "0"
   );
   const [sellingPrice, setSellingPrice] = useState(
-    product ? String(product.sellingPrice) : "0"
+    product ? String(product.sellingPrice) : ""
   );
   const [lowStockThreshold, setLowStockThreshold] = useState(
     product ? String(product.lowStockThreshold) : "5"
   );
-  const [supplier, setSupplier] = useState(product?.supplier || "");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const [categoryList, setCategoryList] = useState(categories);
-  const [showNewCatInput, setShowNewCatInput] = useState(false);
-  const [newCatName, setNewCatName] = useState("");
-  const [creatingCat, setCreatingCat] = useState(false);
-
-  useEffect(() => {
-    setCategoryList(categories);
-  }, [categories]);
-
-  useEffect(() => {
-    if (!categoryId && categoryList.length > 0) {
-      setCategoryId(categoryList[0].id);
-    }
-  }, [categoryList, categoryId]);
-
-  const handleCreateCategory = async () => {
-    if (!newCatName.trim()) return;
-    setCreatingCat(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/inventory/categories", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: newCatName.trim() }),
-      });
-      const d = await res.json();
-      if (res.ok && d.category) {
-        setCategoryList((prev) => [...prev, d.category]);
-        setCategoryId(d.category.id);
-        setShowNewCatInput(false);
-        setNewCatName("");
-      } else {
-        setError(d.error || "Failed to add category");
-      }
-    } catch {
-      setError("Network error adding category");
-    } finally {
-      setCreatingCat(false);
-    }
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,11 +44,6 @@ export default function ProductFormModal({
 
     if (!name.trim()) {
       setError("Product name is required.");
-      return;
-    }
-
-    if (!categoryId) {
-      setError("Please select a category.");
       return;
     }
 
@@ -111,16 +60,14 @@ export default function ProductFormModal({
 
     try {
       if (isEditing) {
-        const payload = {
+        const payload: any = {
           name: name.trim(),
-          sku: sku.trim() || null,
-          barcode: barcode.trim() || null,
-          categoryId,
-          costPrice: costPriceNum,
           sellingPrice: sellPriceNum,
           lowStockThreshold: thresholdNum,
-          supplier: supplier.trim() || null,
         };
+        if (canViewCostPrice) {
+          payload.costPrice = costPriceNum;
+        }
 
         const res = await fetch(`/api/inventory/${product.id}`, {
           method: "PUT",
@@ -135,17 +82,15 @@ export default function ProductFormModal({
         }
       } else {
         const qtyNum = parseFloat(quantityOnHand) || 0;
-        const payload = {
+        const payload: any = {
           name: name.trim(),
-          sku: sku.trim() || null,
-          barcode: barcode.trim() || null,
-          categoryId,
           quantityOnHand: qtyNum,
-          costPrice: costPriceNum,
           sellingPrice: sellPriceNum,
           lowStockThreshold: thresholdNum,
-          supplier: supplier.trim() || null,
         };
+        if (canViewCostPrice) {
+          payload.costPrice = costPriceNum;
+        }
 
         const res = await fetch("/api/inventory", {
           method: "POST",
@@ -205,65 +150,6 @@ export default function ProductFormModal({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:gap-4">
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-zinc-300 text-sm font-medium">Category *</label>
-                <button
-                  type="button"
-                  onClick={() => setShowNewCatInput(!showNewCatInput)}
-                  className="text-xs text-emerald-400 hover:text-emerald-300 font-medium"
-                >
-                  {showNewCatInput ? "Cancel" : "+ New"}
-                </button>
-              </div>
-
-              {showNewCatInput ? (
-                <div className="flex gap-1.5">
-                  <input
-                    type="text"
-                    autoFocus
-                    placeholder="Category name"
-                    value={newCatName}
-                    onChange={(e) => setNewCatName(e.target.value)}
-                    className="w-full px-2.5 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-emerald-500"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleCreateCategory}
-                    disabled={creatingCat || !newCatName.trim()}
-                    className="px-3 py-2 bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold rounded-xl transition-colors shrink-0"
-                  >
-                    {creatingCat ? "..." : "Add"}
-                  </button>
-                </div>
-              ) : (
-                <select
-                  value={categoryId}
-                  onChange={(e) => setCategoryId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none"
-                >
-                  {categoryList.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </div>
-
-            <div>
-              <label className="block text-zinc-300 text-sm font-medium mb-1.5">Low-Stock Alert Level</label>
-              <input
-                type="number"
-                min="0"
-                value={lowStockThreshold}
-                onChange={(e) => setLowStockThreshold(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none"
-              />
-            </div>
-          </div>
-
           <div className={`grid ${canViewCostPrice ? "grid-cols-2" : "grid-cols-1"} gap-3 sm:gap-4`}>
             <div>
               <label className="block text-zinc-300 text-sm font-medium mb-1.5">Selling Price ({currency}) *</label>
@@ -313,26 +199,15 @@ export default function ProductFormModal({
             </div>
 
             <div>
-              <label className="block text-zinc-300 text-sm font-medium mb-1.5">Barcode / SKU (Optional)</label>
+              <label className="block text-zinc-300 text-sm font-medium mb-1.5">Low-Stock Alert Level</label>
               <input
-                type="text"
-                value={barcode}
-                onChange={(e) => setBarcode(e.target.value)}
-                placeholder="Scan or type code"
-                className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white focus:outline-none font-mono text-sm"
+                type="number"
+                min="0"
+                value={lowStockThreshold}
+                onChange={(e) => setLowStockThreshold(e.target.value)}
+                className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none"
               />
             </div>
-          </div>
-
-          <div>
-            <label className="block text-zinc-300 text-sm font-medium mb-1.5">Supplier Name (Optional)</label>
-            <input
-              type="text"
-              value={supplier}
-              onChange={(e) => setSupplier(e.target.value)}
-              placeholder="e.g. Ceylon Cold Stores"
-              className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none"
-            />
           </div>
 
           <div className="pt-2 flex justify-end gap-2.5">

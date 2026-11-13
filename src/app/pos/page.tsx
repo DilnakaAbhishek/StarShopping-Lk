@@ -30,8 +30,6 @@ export default function PosPage() {
   const router = useRouter();
 
   const [products, setProducts] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [loading, setLoading] = useState(true);
 
@@ -51,13 +49,8 @@ export default function PosPage() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [prodRes, catRes] = await Promise.all([
-        fetch("/api/inventory").then((r) => r.json()),
-        fetch("/api/inventory/categories").then((r) => r.json()),
-      ]);
-
+      const prodRes = await fetch("/api/inventory").then((r) => r.json());
       if (prodRes.products) setProducts(prodRes.products);
-      if (catRes.categories) setCategories(catRes.categories);
     } catch (err) {
       console.error("Failed to load inventory:", err);
     } finally {
@@ -78,17 +71,12 @@ export default function PosPage() {
 
   // Filter products
   const filteredProducts = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
     return products.filter((p) => {
-      const matchCat = selectedCategory === "ALL" || p.categoryId === selectedCategory;
-      const q = searchQuery.toLowerCase().trim();
-      const matchSearch =
-        !q ||
-        p.name.toLowerCase().includes(q) ||
-        (p.sku && p.sku.toLowerCase().includes(q)) ||
-        (p.barcode && p.barcode.toLowerCase().includes(q));
-      return matchCat && matchSearch && !p.isArchived;
+      const matchSearch = !q || p.name.toLowerCase().includes(q);
+      return matchSearch && !p.isArchived;
     });
-  }, [products, selectedCategory, searchQuery]);
+  }, [products, searchQuery]);
 
   // Cart Actions
   const addToCart = (product: any) => {
@@ -230,35 +218,8 @@ export default function PosPage() {
             )}
           </div>
 
-          {/* Category Filter Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 text-sm">
-            <button
-              onClick={() => setSelectedCategory("ALL")}
-              className={`px-3.5 py-2 rounded-xl whitespace-nowrap font-medium transition-colors ${
-                selectedCategory === "ALL"
-                  ? "bg-zinc-200 text-black font-semibold"
-                  : "bg-[#141417] text-zinc-400 hover:text-white border border-[#27272a]"
-              }`}
-            >
-              All ({products.length})
-            </button>
-            {categories.map((c) => (
-              <button
-                key={c.id}
-                onClick={() => setSelectedCategory(c.id)}
-                className={`px-3.5 py-2 rounded-xl whitespace-nowrap font-medium transition-colors ${
-                  selectedCategory === c.id
-                    ? "bg-zinc-200 text-black font-semibold"
-                    : "bg-[#141417] text-zinc-400 hover:text-white border border-[#27272a]"
-                }`}
-              >
-                {c.name}
-              </button>
-            ))}
-          </div>
-
           {/* Product Grid */}
-          <div className="flex-1 overflow-y-auto max-h-[calc(100vh-230px)] pr-1">
+          <div className="flex-1 overflow-y-auto max-h-[calc(100vh-175px)] pr-1">
             {loading ? (
               <div className="py-20 text-center text-zinc-500 text-base">
                 Loading products...
@@ -291,10 +252,7 @@ export default function PosPage() {
                       )}
 
                       <div>
-                        <span className="text-xs text-zinc-400 block truncate font-medium">
-                          {p.category?.name}
-                        </span>
-                        <h4 className="text-base font-semibold text-zinc-100 mt-1 line-clamp-2">
+                        <h4 className="text-base font-semibold text-zinc-100 line-clamp-2">
                           {p.name}
                         </h4>
                       </div>

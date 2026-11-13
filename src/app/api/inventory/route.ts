@@ -9,7 +9,7 @@ const productCreateSchema = z.object({
   name: z.string().min(1, "Product name is required").trim(),
   sku: z.string().trim().optional().nullable(),
   barcode: z.string().trim().optional().nullable(),
-  categoryId: z.string().min(1, "Category is required"),
+  categoryId: z.string().trim().optional().nullable(),
   quantityOnHand: z.number().min(0, "Quantity cannot be negative").default(0),
   costPrice: z.number().min(0, "Cost price cannot be negative").default(0),
   sellingPrice: z.number().min(0, "Selling price cannot be negative"),
@@ -166,6 +166,16 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // Ensure categoryId has a valid fallback
+    let finalCategoryId = data.categoryId;
+    if (!finalCategoryId) {
+      let defaultCat = await prisma.category.findFirst({ where: { name: "General" } });
+      if (!defaultCat) {
+        defaultCat = await prisma.category.create({ data: { name: "General" } });
+      }
+      finalCategoryId = defaultCat.id;
+    }
+
     // Atomic transaction: create product + initial stock movement
     const product = await prisma.$transaction(async (tx) => {
       const newProduct = await tx.product.create({
@@ -173,7 +183,7 @@ export async function POST(req: NextRequest) {
           name: data.name,
           sku: data.sku || null,
           barcode: data.barcode || null,
-          categoryId: data.categoryId,
+          categoryId: finalCategoryId,
           quantityOnHand: data.quantityOnHand,
           costPrice: data.costPrice,
           sellingPrice: data.sellingPrice,

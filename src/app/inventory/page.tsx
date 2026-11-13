@@ -23,8 +23,6 @@ function InventoryContent() {
   const searchParams = useSearchParams();
 
   const [products, setProducts] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
   const [filterType, setFilterType] = useState<"all" | "low_stock">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
@@ -40,13 +38,8 @@ function InventoryContent() {
   const fetchInventory = useCallback(async () => {
     try {
       setLoading(true);
-      const [prodRes, catRes] = await Promise.all([
-        fetch("/api/inventory").then((r) => r.json()),
-        fetch("/api/inventory/categories").then((r) => r.json()),
-      ]);
-
+      const prodRes = await fetch("/api/inventory").then((r) => r.json());
       if (prodRes.products) setProducts(prodRes.products);
-      if (catRes.categories) setCategories(catRes.categories);
     } catch (err) {
       console.error("Fetch inventory error:", err);
     } finally {
@@ -69,19 +62,15 @@ function InventoryContent() {
   // Filter products
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
-      if (selectedCategory !== "ALL" && p.categoryId !== selectedCategory) return false;
       if (filterType === "low_stock" && p.quantityOnHand > p.lowStockThreshold) return false;
 
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
-        const matchName = p.name.toLowerCase().includes(q);
-        const matchSku = p.sku && p.sku.toLowerCase().includes(q);
-        const matchBarcode = p.barcode && p.barcode.toLowerCase().includes(q);
-        return matchName || matchSku || matchBarcode;
+        return p.name.toLowerCase().includes(q);
       }
       return true;
     });
-  }, [products, selectedCategory, filterType, searchQuery]);
+  }, [products, filterType, searchQuery]);
 
   const openStockHistory = async (product: any) => {
     setViewingHistoryProduct(product);
@@ -195,7 +184,6 @@ function InventoryContent() {
               <thead className="bg-[#18181c] text-zinc-300 border-b border-[#27272a]">
                 <tr>
                   <th className="py-3.5 px-4 font-semibold">Product</th>
-                  <th className="py-3.5 px-4 font-semibold">Category</th>
                   <th className="py-3.5 px-4 font-semibold text-center">Stock on Hand</th>
                   {canViewCost && (
                     <th className="py-3.5 px-4 font-semibold text-right">Cost Price</th>
@@ -207,13 +195,13 @@ function InventoryContent() {
               <tbody className="divide-y divide-zinc-800/60 text-zinc-200">
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="py-16 text-center text-zinc-500 text-base">
+                    <td colSpan={canViewCost ? 5 : 4} className="py-16 text-center text-zinc-500 text-base">
                       Loading inventory items...
                     </td>
                   </tr>
                 ) : filteredProducts.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-16 text-center text-zinc-500 text-base">
+                    <td colSpan={canViewCost ? 5 : 4} className="py-16 text-center text-zinc-500 text-base">
                       No stock items match your search.
                     </td>
                   </tr>
@@ -224,15 +212,8 @@ function InventoryContent() {
 
                     return (
                       <tr key={p.id} className="hover:bg-zinc-800/30 transition-colors">
-                        <td className="py-4 px-4">
-                          <div className="font-semibold text-white text-base">{p.name}</div>
-                          <div className="text-xs text-zinc-400 font-mono mt-0.5">
-                            {p.sku || p.barcode || "No barcode"}
-                          </div>
-                        </td>
-
-                        <td className="py-4 px-4 text-zinc-300 text-sm">
-                          {p.category?.name}
+                        <td className="py-4 px-4 font-semibold text-white text-base">
+                          {p.name}
                         </td>
 
                         <td className="py-4 px-4 text-center">
@@ -308,7 +289,6 @@ function InventoryContent() {
       {showProductModal && (
         <ProductFormModal
           product={editingProduct}
-          categories={categories}
           currency={currency}
           canViewCostPrice={canViewCost}
           onClose={() => {
