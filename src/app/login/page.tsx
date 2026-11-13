@@ -1,17 +1,20 @@
 "use client";
 
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { useState, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { Store, Lock, User, AlertCircle, ArrowRight, Shield } from "lucide-react";
+import { Store, Lock, User, AlertCircle, ArrowRight, Clock } from "lucide-react";
 
-export default function LoginPage() {
+function LoginForm() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const { refreshUser } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const isTimeout = searchParams.get("reason") === "timeout";
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,6 +33,12 @@ export default function LoginPage() {
       if (!res.ok) {
         setError(data.error || "Login failed. Please check credentials.");
         return;
+      }
+
+      // Mark session active in this browser tab
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("startshopping_session_active", "true");
+        localStorage.setItem("startshopping_last_active", Date.now().toString());
       }
 
       await refreshUser();
@@ -71,6 +80,18 @@ export default function LoginPage() {
               Authorized staff and manager access only.
             </p>
           </div>
+
+          {isTimeout && (
+            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-2.5 text-sm text-amber-300">
+              <Clock className="w-5 h-5 shrink-0 text-amber-400 mt-0.5" />
+              <div>
+                <p className="font-semibold text-amber-200">Session Timed Out</p>
+                <p className="text-xs text-amber-300/80 mt-0.5">
+                  You were automatically logged out due to 30 minutes of inactivity. Please sign in to resume.
+                </p>
+              </div>
+            </div>
+          )}
 
           {error && (
             <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-start gap-2 text-sm text-rose-300">
@@ -161,5 +182,19 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#09090b] flex items-center justify-center text-zinc-400">
+          Loading login...
+        </div>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }

@@ -103,8 +103,9 @@ export function verifySessionToken(token: string): SessionPayload | null {
 // Cookie Helpers
 export async function setSessionCookie(user: { id: string; username: string; role: string }) {
   const cookieStore = await cookies();
-  const maxAge = 60 * 60 * 24 * 7; // 7 days
-  const exp = Math.floor(Date.now() / 1000) + maxAge;
+  // 8 hours shift maximum token lifetime (prevents indefinite tokens)
+  const sessionLifetime = 60 * 60 * 8;
+  const exp = Math.floor(Date.now() / 1000) + sessionLifetime;
 
   const token = signSessionToken({
     userId: user.id,
@@ -113,12 +114,12 @@ export async function setSessionCookie(user: { id: string; username: string; rol
     exp,
   });
 
+  // Omit maxAge so this is a true session cookie (discarded on browser close/restart)
   cookieStore.set(COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge,
   });
 
   return token;
@@ -126,7 +127,14 @@ export async function setSessionCookie(user: { id: string; username: string; rol
 
 export async function clearSessionCookie() {
   const cookieStore = await cookies();
-  cookieStore.delete(COOKIE_NAME);
+  cookieStore.set(COOKIE_NAME, "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+    expires: new Date(0),
+  });
 }
 
 // Extract token from either NextRequest or cookies()

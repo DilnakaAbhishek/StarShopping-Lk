@@ -136,7 +136,7 @@ export default function Navbar() {
             </div>
 
             <button
-              onClick={logout}
+              onClick={() => logout()}
               title="Sign out"
               className="p-2.5 rounded-xl text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors"
             >
@@ -187,7 +187,7 @@ export default function Navbar() {
 
           <div className="pt-2 border-t border-zinc-800">
             <button
-              onClick={logout}
+              onClick={() => logout()}
               className="w-full flex items-center gap-2 px-3.5 py-2.5 text-sm font-medium text-rose-400 hover:bg-rose-500/10 rounded-xl"
             >
               <LogOut className="w-4 h-4" />

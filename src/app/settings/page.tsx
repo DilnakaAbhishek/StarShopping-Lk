@@ -19,6 +19,7 @@ import {
   Save,
   Lock,
   X,
+  Clock,
 } from "lucide-react";
 
 export default function SettingsPage() {
@@ -466,55 +467,100 @@ export default function SettingsPage() {
           </div>
         )}
 
-        {/* 5. CHANGE PASSWORD */}
+        {/* 5. SECURITY & PASSWORDS */}
         {activeTab === "security" && (
-          <div className="max-w-md bg-[#121215] border border-[#27272a] rounded-2xl p-6 sm:p-7 space-y-4 shadow-xl">
-            <h3 className="text-base font-semibold text-white">Update Your Password</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-[#121215] border border-[#27272a] rounded-2xl p-6 sm:p-7 space-y-4 shadow-xl">
+              <h3 className="text-base font-semibold text-white">Update Your Password</h3>
 
-            {passSuccess && (
-              <div className="p-3.5 bg-emerald-500/10 text-emerald-400 text-sm rounded-xl flex items-center gap-2">
-                <CheckCircle className="w-4 h-4" />
-                <span>Password updated successfully.</span>
+              {passSuccess && (
+                <div className="p-3.5 bg-emerald-500/10 text-emerald-400 text-sm rounded-xl flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4" />
+                  <span>Password updated successfully.</span>
+                </div>
+              )}
+
+              {passError && (
+                <div className="p-3.5 bg-rose-500/10 text-rose-400 text-sm rounded-xl flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4" />
+                  <span>{passError}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleChangePassword} className="space-y-4 text-sm">
+                <div>
+                  <label className="block text-zinc-300 text-sm font-medium mb-1.5">Current Password</label>
+                  <input
+                    type="password"
+                    required
+                    value={currentPass}
+                    onChange={(e) => setCurrentPass(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-base focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-zinc-300 text-sm font-medium mb-1.5">New Password</label>
+                  <input
+                    type="password"
+                    required
+                    value={newPass}
+                    onChange={(e) => setNewPass(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-base focus:outline-none"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 bg-zinc-200 hover:bg-white text-black font-semibold rounded-xl text-sm transition-colors"
+                >
+                  Change Password
+                </button>
+              </form>
+            </div>
+
+            {/* Session Security Overview */}
+            <div className="bg-[#121215] border border-[#27272a] rounded-2xl p-6 sm:p-7 space-y-4 shadow-xl">
+              <div className="flex items-center gap-2.5 text-emerald-400">
+                <Shield className="w-5 h-5" />
+                <h3 className="text-base font-semibold text-white">Terminal & Session Security</h3>
               </div>
-            )}
+              <p className="text-sm text-zinc-400">
+                Active policies protecting store records and preventing unauthorized register access.
+              </p>
 
-            {passError && (
-              <div className="p-3.5 bg-rose-500/10 text-rose-400 text-sm rounded-xl flex items-center gap-2">
-                <AlertCircle className="w-4 h-4" />
-                <span>{passError}</span>
+              <div className="space-y-3 pt-2 text-sm">
+                <div className="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800 flex items-start gap-3">
+                  <Clock className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-semibold text-zinc-200 block">30-Minute Inactivity Lock</span>
+                    <span className="text-xs text-zinc-400">
+                      Unattended terminals automatically log out after 30 minutes without mouse or keyboard input.
+                    </span>
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800 flex items-start gap-3">
+                  <Lock className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-semibold text-zinc-200 block">Restart Protection (Direct to Login)</span>
+                    <span className="text-xs text-zinc-400">
+                      Closing the browser or restarting always directs staff directly to the login page.
+                    </span>
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800 flex items-start gap-3">
+                  <Key className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-semibold text-zinc-200 block">8-Hour Shift Session Limit</span>
+                    <span className="text-xs text-zinc-400">
+                      Server sessions expire after 8 hours to align with daily staff shifts.
+                    </span>
+                  </div>
+                </div>
               </div>
-            )}
-
-            <form onSubmit={handleChangePassword} className="space-y-4 text-sm">
-              <div>
-                <label className="block text-zinc-300 text-sm font-medium mb-1.5">Current Password</label>
-                <input
-                  type="password"
-                  required
-                  value={currentPass}
-                  onChange={(e) => setCurrentPass(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-base focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-zinc-300 text-sm font-medium mb-1.5">New Password</label>
-                <input
-                  type="password"
-                  required
-                  value={newPass}
-                  onChange={(e) => setNewPass(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-base focus:outline-none"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="px-5 py-2.5 bg-zinc-200 hover:bg-white text-black font-semibold rounded-xl text-sm transition-colors"
-              >
-                Change Password
-              </button>
-            </form>
+            </div>
           </div>
         )}
       </main>
