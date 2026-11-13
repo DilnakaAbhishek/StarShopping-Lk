@@ -70,25 +70,25 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-[#222226] bg-[#0c0c0e]/95 backdrop-blur-md">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between h-16 sm:h-18">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        <div className="flex items-center justify-between h-20">
           {/* Brand Name */}
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 group-hover:bg-emerald-500/20 transition-colors">
+          <Link href="/" className="flex items-center gap-3.5 group shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 group-hover:bg-emerald-500/20 transition-all shadow-sm">
               <Store className="w-5 h-5" />
             </div>
             <div className="flex flex-col">
-              <span className="font-bold text-zinc-100 text-base sm:text-lg tracking-tight">
+              <span className="font-extrabold text-zinc-100 text-lg tracking-tight">
                 {settings?.businessName || "startshopping"}
               </span>
-              <span className="text-xs text-zinc-400">
+              <span className="text-xs text-zinc-400 font-medium">
                 Shop Manager
               </span>
             </div>
           </Link>
 
-          {/* Desktop Navigation (Clean & uncluttered) */}
-          <nav className="hidden md:flex items-center gap-2">
+          {/* Desktop Navigation (Generous spacing, clear breathing room) */}
+          <nav className="hidden md:flex items-center gap-3 lg:gap-5">
             {visibleLinks.map((link) => {
               const Icon = link.icon;
 
@@ -97,13 +97,13 @@ export default function Navbar() {
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+                    className={`flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-sm lg:text-base font-semibold transition-all shadow-sm ${
                       link.active
-                        ? "bg-emerald-500 text-black shadow-sm"
+                        ? "bg-emerald-500 text-black shadow-emerald-500/20"
                         : "bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/30"
                     }`}
                   >
-                    <Icon className="w-4 h-4 stroke-[2.5]" />
+                    <Icon className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
                     <span>{link.name}</span>
                   </Link>
                 );
@@ -113,24 +113,24 @@ export default function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition-colors ${
+                  className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm lg:text-base font-medium transition-all ${
                     link.active
-                      ? "bg-zinc-800 text-white font-semibold"
-                      : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/50"
+                      ? "bg-zinc-800 text-white font-semibold shadow-inner"
+                      : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60"
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                   <span>{link.name}</span>
                 </Link>
               );
             })}
           </nav>
 
-          {/* User profile & Sign out */}
-          <div className="hidden md:flex items-center gap-3.5">
+          {/* User profile & Sign out with clear divider */}
+          <div className="hidden md:flex items-center gap-4 lg:gap-5 border-l border-zinc-800/80 pl-5 lg:pl-6 shrink-0">
             <div className="text-right">
-              <div className="text-sm font-semibold text-zinc-100">{user.name}</div>
-              <div className="text-xs text-zinc-400 uppercase tracking-wider font-medium">
+              <div className="text-sm lg:text-base font-semibold text-zinc-100">{user.name}</div>
+              <div className="text-xs text-zinc-400 uppercase tracking-wider font-semibold">
                 {user.role === "OWNER" ? "Owner" : user.role === "MANAGER" ? "Manager" : "Staff"}
               </div>
             </div>
@@ -138,9 +138,9 @@ export default function Navbar() {
             <button
               onClick={() => logout()}
               title="Sign out"
-              className="p-2.5 rounded-xl text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors"
+              className="p-2.5 rounded-xl text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
           </div>
 

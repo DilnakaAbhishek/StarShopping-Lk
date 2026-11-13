@@ -172,33 +172,33 @@ export default function FinancesAndReportsPage() {
         </div>
 
         {/* 3 Unified Tabs */}
-        <div className="flex items-center gap-2 border-b border-zinc-800 pb-3">
+        <div className="flex items-center gap-3 sm:gap-4 border-b border-zinc-800/80 pb-3.5 overflow-x-auto">
           <button
             onClick={() => setActiveTab("pl")}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
+            className={`px-5 py-2.5 rounded-xl text-sm sm:text-base font-semibold transition-all whitespace-nowrap ${
               activeTab === "pl"
-                ? "bg-zinc-200 text-black"
-                : "text-zinc-400 hover:text-white"
+                ? "bg-zinc-200 text-black shadow-sm"
+                : "text-zinc-400 hover:text-white hover:bg-zinc-800/50"
             }`}
           >
             Profit & Loss Summary
           </button>
           <button
             onClick={() => setActiveTab("sales")}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
+            className={`px-5 py-2.5 rounded-xl text-sm sm:text-base font-semibold transition-all whitespace-nowrap ${
               activeTab === "sales"
-                ? "bg-zinc-200 text-black"
-                : "text-zinc-400 hover:text-white"
+                ? "bg-zinc-200 text-black shadow-sm"
+                : "text-zinc-400 hover:text-white hover:bg-zinc-800/50"
             }`}
           >
             Sales Invoices ({salesList.length})
           </button>
           <button
             onClick={() => setActiveTab("expenses")}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
+            className={`px-5 py-2.5 rounded-xl text-sm sm:text-base font-semibold transition-all whitespace-nowrap ${
               activeTab === "expenses"
-                ? "bg-zinc-200 text-black"
-                : "text-zinc-400 hover:text-white"
+                ? "bg-zinc-200 text-black shadow-sm"
+                : "text-zinc-400 hover:text-white hover:bg-zinc-800/50"
             }`}
           >
             Shop Expenses ({expensesList.length})

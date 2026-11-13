@@ -237,21 +237,21 @@ export default function SettingsPage() {
         </div>
 
         {/* Settings Navigation Tabs */}
-        <div className="flex items-center gap-2 border-b border-zinc-800 pb-3 overflow-x-auto text-sm">
+        <div className="flex items-center gap-3 sm:gap-4 border-b border-zinc-800/80 pb-3.5 overflow-x-auto text-sm sm:text-base">
           {[
             { id: "store", label: "Store Info" },
             { id: "users", label: `Team Accounts (${usersList.length})` },
             { id: "backup", label: "Database Backup" },
             { id: "audit", label: "Activity Log" },
-            { id: "security", label: "Change Password" },
+            { id: "security", label: "Security & Passwords" },
           ].map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`px-4 py-2 rounded-xl font-semibold whitespace-nowrap transition-colors ${
+              className={`px-5 py-2.5 rounded-xl font-semibold whitespace-nowrap transition-all ${
                 activeTab === tab.id
-                  ? "bg-zinc-200 text-black"
-                  : "text-zinc-400 hover:text-white"
+                  ? "bg-zinc-200 text-black shadow-sm"
+                  : "text-zinc-400 hover:text-white hover:bg-zinc-800/50"
               }`}
             >
               {tab.label}
