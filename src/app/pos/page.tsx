@@ -258,14 +258,16 @@ export default function PosPage() {
                       </div>
 
                       <div className="mt-4 pt-2.5 border-t border-zinc-800/80 flex items-center justify-between">
-                        <span className="text-base font-bold text-emerald-400">
+                        <span className="text-base font-bold text-emerald-400 font-mono">
                           {formatCurrency(p.sellingPrice, currency)}
                         </span>
                         <span
-                          className={`text-xs font-semibold px-2 py-0.5 rounded-md ${
+                          className={`text-xs font-semibold px-2 py-0.5 rounded-md border ${
                             isOut
-                              ? "bg-rose-500/15 text-rose-400"
-                              : "bg-zinc-800 text-zinc-300"
+                              ? "bg-rose-500/15 text-rose-400 border-rose-500/30"
+                              : p.quantityOnHand <= p.lowStockThreshold
+                              ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
+                              : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
                           }`}
                         >
                           {p.quantityOnHand} in stock
@@ -384,12 +386,12 @@ export default function PosPage() {
                 onClick={() => setShowExtras(!showExtras)}
                 className="text-zinc-400 hover:text-zinc-200 flex items-center gap-1.5 text-xs font-medium"
               >
-                <Tag className="w-3.5 h-3.5" />
+                <Tag className="w-3.5 h-3.5 text-purple-400" />
                 <span>{showExtras ? "Hide options" : "+ Add discount / note"}</span>
               </button>
 
               {discount > 0 && (
-                <span className="text-sm text-rose-400 font-semibold">
+                <span className="text-sm text-purple-400 font-bold bg-purple-500/15 border border-purple-500/30 px-2 py-0.5 rounded-md">
                   -{formatCurrency(discount, currency)}
                 </span>
               )}
@@ -398,7 +400,8 @@ export default function PosPage() {
             {showExtras && (
               <div className="p-3.5 bg-zinc-900/60 rounded-xl space-y-2.5 border border-zinc-800 text-sm animate-in fade-in">
                 <div>
-                  <label className="block text-xs text-zinc-400 mb-1 font-medium">
+                  <label className="block text-xs text-purple-300 mb-1 font-semibold flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-purple-400 inline-block" />
                     Discount Amount ({currency})
                   </label>
                   <input
@@ -408,7 +411,7 @@ export default function PosPage() {
                     placeholder="e.g. 50"
                     value={discountAmount}
                     onChange={(e) => setDiscountAmount(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-lg text-white text-sm focus:outline-none"
+                    className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-lg text-white text-sm focus:outline-none focus:border-purple-500"
                   />
                 </div>
 
@@ -454,8 +457,18 @@ export default function PosPage() {
 
             {/* Total Display */}
             <div className="pt-2 border-t border-zinc-800 flex items-center justify-between">
-              <span className="text-sm text-zinc-400 font-medium">Total to Pay</span>
-              <span className="text-2xl font-black text-white">
+              <div>
+                <span className="text-sm text-zinc-400 font-medium block">Total to Pay</span>
+                {permissions?.canViewFinancials && cart.length > 0 && (
+                  <span className="text-xs text-emerald-400 font-medium">
+                    Est. Profit: +{formatCurrency(
+                      cart.reduce((acc, item) => acc + (item.unitPrice - (item.product.costPrice || 0)) * item.quantity, 0) - discount,
+                      currency
+                    )}
+                  </span>
+                )}
+              </div>
+              <span className="text-2xl font-black text-emerald-400 font-mono">
                 {formatCurrency(netTotal, currency)}
               </span>
             </div>

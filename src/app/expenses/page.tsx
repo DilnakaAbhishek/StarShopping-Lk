@@ -225,14 +225,14 @@ export default function ExpensesPage() {
         </div>
 
         {/* Summary Card */}
-        <div className="p-4 rounded-xl bg-[#0f131c] border border-[#1c2230] flex items-center justify-between">
+        <div className="p-4 rounded-xl bg-[#0f131c] border border-rose-500/20 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+            <div className="w-10 h-10 rounded-lg bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400">
               <TrendingDown className="w-5 h-5" />
             </div>
             <div>
               <div className="text-xs text-slate-400">Total Active Outflows in View</div>
-              <div className="text-xl font-bold text-white font-mono">
+              <div className="text-xl font-bold text-rose-400 font-mono">
                 {formatCurrency(totalAmount, currency)}
               </div>
             </div>
@@ -302,8 +302,8 @@ export default function ExpensesPage() {
                       <td className="py-3 px-4 text-slate-400">
                         {e.createdBy?.name || "System"}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono font-bold text-amber-400">
-                        {formatCurrency(e.amount, currency)}
+                      <td className="py-3 px-4 text-right font-mono font-bold text-rose-400">
+                        -{formatCurrency(e.amount, currency)}
                       </td>
                       <td className="py-3 px-4 text-right">
                         {canRecord && (

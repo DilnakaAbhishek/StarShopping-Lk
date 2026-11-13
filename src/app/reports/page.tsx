@@ -17,6 +17,9 @@ import {
   X,
   AlertCircle,
   AlertOctagon,
+  TrendingUp,
+  TrendingDown,
+  Package,
 } from "lucide-react";
 import ReceiptModal from "@/components/ReceiptModal";
 
@@ -227,70 +230,158 @@ export default function FinancesAndReportsPage() {
               ))}
             </div>
 
-            {/* Top Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-6 rounded-2xl bg-[#121215] border border-[#27272a]">
-                <div className="text-sm text-zinc-400 font-medium">Total Revenue (Sales)</div>
-                <div className="text-3xl font-bold text-white mt-2">
+            {/* Color Guide & Key */}
+            <div className="flex flex-wrap items-center gap-3 text-xs font-semibold px-4 py-2.5 bg-[#121215] border border-[#27272a] rounded-xl text-zinc-300">
+              <span className="text-zinc-500 uppercase tracking-wider text-[11px]">Color Guide:</span>
+              <span className="flex items-center gap-1.5 text-sky-400">
+                <span className="w-2.5 h-2.5 rounded-full bg-sky-400" />
+                Blue = Sales Revenue
+              </span>
+              <span className="flex items-center gap-1.5 text-amber-400">
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+                Amber = Stock Purchase Cost
+              </span>
+              <span className="flex items-center gap-1.5 text-emerald-400">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+                Green = Profit
+              </span>
+              <span className="flex items-center gap-1.5 text-rose-400">
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-400" />
+                Red = Shop Expenses
+              </span>
+            </div>
+
+            {/* 4 Distinct Financial Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {/* 1. Sales Revenue -> Blue / Sky */}
+              <div className="p-5 rounded-2xl bg-gradient-to-b from-sky-500/10 via-[#121215] to-[#121215] border border-sky-500/25 shadow-lg">
+                <div className="flex items-center justify-between text-sky-400 text-sm font-semibold">
+                  <span>Sales Revenue</span>
+                  <div className="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
+                    <DollarSign className="w-4 h-4" />
+                  </div>
+                </div>
+                <div className="text-2xl font-extrabold text-white mt-2.5">
                   {formatCurrency(summary?.salesRevenue || 0, currency)}
                 </div>
-                <div className="text-sm text-zinc-400 mt-1.5">
+                <div className="text-xs text-sky-300/80 mt-1.5">
                   {summary?.completedSalesCount || 0} sales completed
                 </div>
               </div>
 
-              <div className="p-6 rounded-2xl bg-[#121215] border border-[#27272a]">
-                <div className="text-sm text-zinc-400 font-medium">Gross Profit (After Stock Cost)</div>
-                <div className="text-3xl font-bold text-emerald-400 mt-2">
+              {/* 2. Cost of Goods Sold -> Warm Amber */}
+              <div className="p-5 rounded-2xl bg-gradient-to-b from-amber-500/10 via-[#121215] to-[#121215] border border-amber-500/25 shadow-lg">
+                <div className="flex items-center justify-between text-amber-400 text-sm font-semibold">
+                  <span>Stock Purchase Cost</span>
+                  <div className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                    <Package className="w-4 h-4" />
+                  </div>
+                </div>
+                <div className="text-2xl font-extrabold text-amber-400 mt-2.5">
+                  {formatCurrency(summary?.cogs || 0, currency)}
+                </div>
+                <div className="text-xs text-amber-300/80 mt-1.5">
+                  Wholesale cost of goods sold
+                </div>
+              </div>
+
+              {/* 3. Gross Profit -> Vibrant Green */}
+              <div className="p-5 rounded-2xl bg-gradient-to-b from-emerald-500/10 via-[#121215] to-[#121215] border border-emerald-500/25 shadow-lg">
+                <div className="flex items-center justify-between text-emerald-400 text-sm font-semibold">
+                  <span>Gross Profit</span>
+                  <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                    <TrendingUp className="w-4 h-4" />
+                  </div>
+                </div>
+                <div className="text-2xl font-extrabold text-emerald-400 mt-2.5">
                   {formatCurrency(summary?.grossProfit || 0, currency)}
                 </div>
-                <div className="text-sm text-zinc-400 mt-1.5">
+                <div className="text-xs text-emerald-300/80 mt-1.5">
                   Margin: {summary?.grossMarginPercent?.toFixed(1) || 0}%
                 </div>
               </div>
 
-              <div className="p-6 rounded-2xl bg-[#121215] border border-[#27272a]">
-                <div className="text-sm text-zinc-400 font-medium">Net Profit (After Expenses)</div>
-                <div
-                  className={`text-3xl font-bold mt-2 ${
-                    summary?.netProfit >= 0 ? "text-emerald-400" : "text-rose-400"
-                  }`}
-                >
-                  {formatCurrency(summary?.netProfit || 0, currency)}
+              {/* 4. Operating Expenses -> Rose / Red */}
+              <div className="p-5 rounded-2xl bg-gradient-to-b from-rose-500/10 via-[#121215] to-[#121215] border border-rose-500/25 shadow-lg">
+                <div className="flex items-center justify-between text-rose-400 text-sm font-semibold">
+                  <span>Shop Expenses</span>
+                  <div className="w-8 h-8 rounded-lg bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
+                    <TrendingDown className="w-4 h-4" />
+                  </div>
                 </div>
-                <div className="text-sm text-zinc-400 mt-1.5">
-                  Expenses: {formatCurrency(summary?.operatingExpenses || 0, currency)}
+                <div className="text-2xl font-extrabold text-rose-400 mt-2.5">
+                  {formatCurrency(summary?.operatingExpenses || 0, currency)}
+                </div>
+                <div className="text-xs text-rose-300/80 mt-1.5">
+                  Rent, utilities, shop bills
                 </div>
               </div>
             </div>
 
-            {/* Clean Statement Card */}
-            <div className="p-6 rounded-2xl bg-[#121215] border border-[#27272a] space-y-3.5 font-mono text-sm sm:text-base">
-              <div className="flex justify-between text-zinc-300 border-b border-zinc-800 pb-2.5">
-                <span>Revenue from Sales</span>
-                <span className="text-white font-semibold">
-                  {formatCurrency(summary?.salesRevenue, currency)}
+            {/* Clear Color-Coded Profit & Loss Statement */}
+            <div className="p-6 rounded-2xl bg-[#121215] border border-[#27272a] space-y-4 font-mono text-base shadow-xl">
+              <div className="flex items-center justify-between text-zinc-300 border-b border-zinc-800/80 pb-3">
+                <span className="flex items-center gap-2.5 text-sky-400 font-semibold">
+                  <span className="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block" />
+                  Revenue from Sales (Incoming)
+                </span>
+                <span className="text-white font-bold text-lg">
+                  +{formatCurrency(summary?.salesRevenue, currency)}
                 </span>
               </div>
-              <div className="flex justify-between text-zinc-400 border-b border-zinc-800 pb-2.5">
-                <span>Cost of Goods Sold (Wholesale Purchase Cost)</span>
-                <span className="text-zinc-200">
+
+              <div className="flex items-center justify-between text-zinc-300 border-b border-zinc-800/80 pb-3">
+                <span className="flex items-center gap-2.5 text-amber-400 font-semibold">
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block" />
+                  Cost of Goods Sold (Wholesale Purchase Cost)
+                </span>
+                <span className="text-amber-400 font-bold text-lg">
                   -{formatCurrency(summary?.cogs, currency)}
                 </span>
               </div>
-              <div className="flex justify-between text-emerald-400 font-bold border-b border-zinc-800 pb-2.5 text-base">
-                <span>GROSS PROFIT</span>
-                <span>{formatCurrency(summary?.grossProfit, currency)}</span>
+
+              <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3 bg-emerald-500/10 px-4 py-2.5 rounded-xl border border-emerald-500/25">
+                <span className="flex items-center gap-2.5 text-emerald-400 font-bold text-base">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block" />
+                  GROSS PROFIT (Sales minus Stock Cost)
+                </span>
+                <span className="text-emerald-400 font-extrabold text-xl">
+                  {formatCurrency(summary?.grossProfit, currency)}
+                </span>
               </div>
-              <div className="flex justify-between text-zinc-400 border-b border-zinc-800 pb-2.5">
-                <span>Operating Shop Expenses</span>
-                <span className="text-rose-400">
+
+              <div className="flex items-center justify-between text-zinc-300 border-b border-zinc-800/80 pb-3">
+                <span className="flex items-center gap-2.5 text-rose-400 font-semibold">
+                  <span className="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block" />
+                  Shop Operating Expenses (Rent, Bills, etc.)
+                </span>
+                <span className="text-rose-400 font-bold text-lg">
                   -{formatCurrency(summary?.operatingExpenses, currency)}
                 </span>
               </div>
-              <div className="flex justify-between text-white font-bold text-lg pt-1">
-                <span>NET STORE PROFIT</span>
-                <span className={summary?.netProfit >= 0 ? "text-emerald-400" : "text-rose-400"}>
+
+              <div
+                className={`flex items-center justify-between p-4 rounded-xl border ${
+                  (summary?.netProfit || 0) >= 0
+                    ? "bg-gradient-to-r from-emerald-500/15 to-teal-500/10 border-emerald-500/35 text-emerald-300"
+                    : "bg-rose-500/15 border-rose-500/35 text-rose-300"
+                } font-bold text-xl shadow-lg`}
+              >
+                <span className="flex items-center gap-2.5 tracking-wide">
+                  <span
+                    className={`w-3.5 h-3.5 rounded-full ${
+                      (summary?.netProfit || 0) >= 0 ? "bg-emerald-400" : "bg-rose-400"
+                    } inline-block`}
+                  />
+                  NET STORE PROFIT
+                </span>
+                <span
+                  className={
+                    (summary?.netProfit || 0) >= 0
+                      ? "text-emerald-400 text-2xl font-black"
+                      : "text-rose-400 text-2xl font-black"
+                  }
+                >
                   {formatCurrency(summary?.netProfit, currency)}
                 </span>
               </div>

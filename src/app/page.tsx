@@ -114,68 +114,115 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* 3 Main Metric Cards */}
+        {/* 3 Main Metric Cards with Distinct Purpose Colors */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {/* 1. Today's Sales */}
-          <div className="p-6 rounded-2xl bg-[#121215] border border-[#27272a]">
-            <div className="flex items-center justify-between text-zinc-400 text-sm font-medium">
-              <span>Today&apos;s Sales</span>
-              <DollarSign className="w-5 h-5 text-emerald-400" />
+          {/* 1. Today's Sales -> Blue / Sky theme */}
+          <div className="p-6 rounded-2xl bg-gradient-to-b from-sky-500/10 via-[#121215] to-[#121215] border border-sky-500/25 shadow-lg">
+            <div className="flex items-center justify-between text-sky-400 text-sm font-semibold">
+              <span className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse" />
+                Today&apos;s Sales Revenue
+              </span>
+              <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
+                <DollarSign className="w-5 h-5" />
+              </div>
             </div>
-            <div className="text-3xl font-bold text-white mt-2">
+            <div className="text-3xl font-extrabold text-white mt-3 tracking-tight">
               {formatCurrency(summaryData?.summary?.salesRevenue || 0, currency)}
             </div>
-            <div className="text-sm text-zinc-400 mt-1.5">
-              {summaryData?.summary?.completedSalesCount || recentSales.length} transactions recorded
+            <div className="text-sm text-sky-300/80 mt-2 flex items-center gap-2">
+              <span className="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 font-medium text-xs">
+                {summaryData?.summary?.completedSalesCount || recentSales.length} sales
+              </span>
+              <span>recorded today</span>
             </div>
           </div>
 
-          {/* 2. Today's Profit (if authorized) or Quick POS info */}
+          {/* 2. Today's Profit -> Emerald / Green theme */}
           {isPrivileged ? (
-            <div className="p-6 rounded-2xl bg-[#121215] border border-[#27272a]">
-              <div className="flex items-center justify-between text-zinc-400 text-sm font-medium">
-                <span>Today&apos;s Gross Profit</span>
-                <TrendingUp className="w-5 h-5 text-emerald-400" />
+            <div className="p-6 rounded-2xl bg-gradient-to-b from-emerald-500/10 via-[#121215] to-[#121215] border border-emerald-500/25 shadow-lg">
+              <div className="flex items-center justify-between text-emerald-400 text-sm font-semibold">
+                <span className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+                  Today&apos;s Gross Profit
+                </span>
+                <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                  <TrendingUp className="w-5 h-5" />
+                </div>
               </div>
-              <div className="text-3xl font-bold text-emerald-400 mt-2">
+              <div className="text-3xl font-extrabold text-emerald-400 mt-3 tracking-tight">
                 {formatCurrency(summaryData?.summary?.grossProfit || 0, currency)}
               </div>
-              <div className="text-sm text-zinc-400 mt-1.5">
-                Margin: {summaryData?.summary?.grossMarginPercent?.toFixed(1) || 0}%
+              <div className="text-sm text-emerald-300/80 mt-2 flex items-center gap-2">
+                <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 font-medium text-xs">
+                  {summaryData?.summary?.grossMarginPercent?.toFixed(1) || 0}% margin
+                </span>
+                <span>take-home profit</span>
               </div>
             </div>
           ) : (
-            <div className="p-6 rounded-2xl bg-[#121215] border border-[#27272a]">
-              <div className="flex items-center justify-between text-zinc-400 text-sm font-medium">
+            <div className="p-6 rounded-2xl bg-gradient-to-b from-emerald-500/10 via-[#121215] to-[#121215] border border-emerald-500/25 shadow-lg">
+              <div className="flex items-center justify-between text-emerald-400 text-sm font-semibold">
                 <span>Register Ready</span>
-                <ShoppingCart className="w-5 h-5 text-emerald-400" />
+                <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                  <ShoppingCart className="w-5 h-5" />
+                </div>
               </div>
-              <div className="text-xl font-bold text-white mt-2">
+              <div className="text-2xl font-bold text-white mt-3">
                 Point of Sale Open
               </div>
-              <div className="text-sm text-zinc-400 mt-1.5">
-                Fast barcode & product checkout
+              <div className="text-sm text-zinc-400 mt-2">
+                Fast product checkout
               </div>
             </div>
           )}
 
-          {/* 3. Stock Health */}
-          <div className="p-6 rounded-2xl bg-[#121215] border border-[#27272a]">
-            <div className="flex items-center justify-between text-zinc-400 text-sm font-medium">
-              <span>Stock Status</span>
-              <Package className="w-5 h-5 text-zinc-400" />
+          {/* 3. Stock Health -> Amber (low) or Emerald (good) */}
+          <div
+            className={`p-6 rounded-2xl bg-gradient-to-b ${
+              lowStockList.length > 0
+                ? "from-amber-500/10 via-[#121215] to-[#121215] border border-amber-500/25"
+                : "from-zinc-800/40 via-[#121215] to-[#121215] border border-[#27272a]"
+            } shadow-lg`}
+          >
+            <div className="flex items-center justify-between text-sm font-semibold">
+              <span
+                className={
+                  lowStockList.length > 0
+                    ? "text-amber-400 flex items-center gap-2"
+                    : "text-zinc-300 flex items-center gap-2"
+                }
+              >
+                <span
+                  className={`w-2.5 h-2.5 rounded-full ${
+                    lowStockList.length > 0
+                      ? "bg-amber-400 animate-pulse"
+                      : "bg-emerald-400"
+                  }`}
+                />
+                Stock Health
+              </span>
+              <div
+                className={`w-9 h-9 rounded-xl flex items-center justify-center ${
+                  lowStockList.length > 0
+                    ? "bg-amber-500/15 border border-amber-500/30 text-amber-400"
+                    : "bg-zinc-800 border border-zinc-700 text-zinc-300"
+                }`}
+              >
+                <Package className="w-5 h-5" />
+              </div>
             </div>
-            <div className="text-3xl font-bold text-white mt-2">
+            <div className="text-3xl font-extrabold mt-3 tracking-tight">
               {lowStockList.length > 0 ? (
-                <span className="text-amber-400">{lowStockList.length} Low</span>
+                <span className="text-amber-400">{lowStockList.length} Items Low</span>
               ) : (
                 <span className="text-emerald-400">All Good</span>
               )}
             </div>
-            <div className="text-sm text-zinc-400 mt-1.5">
+            <div className="text-sm text-zinc-400 mt-2">
               {lowStockList.length > 0
-                ? "Items running below threshold"
-                : "No items currently out of stock"}
+                ? "Restock recommended"
+                : "No items running below threshold"}
             </div>
           </div>
         </div>
@@ -207,8 +254,19 @@ export default function DashboardPage() {
                     className="py-3.5 flex items-center justify-between gap-3 text-sm"
                   >
                     <div>
-                      <div className="font-semibold text-zinc-100">
-                        {sale.saleNumber}
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-zinc-100">
+                          {sale.saleNumber}
+                        </span>
+                        {sale.status === "VOIDED" ? (
+                          <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-500/15 text-rose-400">
+                            Voided
+                          </span>
+                        ) : isPrivileged && sale.grossProfit !== undefined ? (
+                          <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/15 text-emerald-400">
+                            +{formatCurrency(sale.grossProfit, currency)} profit
+                          </span>
+                        ) : null}
                       </div>
                       <div className="text-xs text-zinc-400 mt-0.5">
                         {formatDate(sale.createdAt, true)} &bull; {sale.items?.length || 1} item(s)
@@ -220,7 +278,13 @@ export default function DashboardPage() {
                         <div className="font-bold text-white text-base">
                           {formatCurrency(sale.totalAmount, currency)}
                         </div>
-                        <div className="text-xs text-zinc-400">{sale.paymentMethod}</div>
+                        <div className="text-xs text-zinc-400 font-medium">
+                          {sale.paymentMethod === "CASH" ? (
+                            <span className="text-emerald-400/80">Cash</span>
+                          ) : (
+                            <span className="text-sky-400/80">{sale.paymentMethod}</span>
+                          )}
+                        </div>
                       </div>
 
                       <button
