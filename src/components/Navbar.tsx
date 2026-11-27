@@ -9,11 +9,16 @@ import {
   ShoppingCart,
   Package,
   BarChart3,
+  Receipt,
+  DollarSign,
   Settings,
+  Users,
+  ShieldCheck,
   LogOut,
   Menu,
   X,
   Store,
+  ArrowUpRight,
 } from "lucide-react";
 
 export default function Navbar() {
@@ -26,176 +31,273 @@ export default function Navbar() {
   const isPrivileged = Boolean(permissions?.canViewFinancials);
   const isOwner = Boolean(permissions?.canManageSettings);
 
-  // Simplified, focused navigation links (max 4 or 5 clean items)
-  const navLinks = [
+  const navSections = [
     {
-      name: "Dashboard",
-      href: "/",
-      icon: LayoutDashboard,
-      show: true,
-      active: pathname === "/",
+      title: "Store",
+      links: [
+        {
+          name: "Dashboard",
+          href: "/",
+          icon: LayoutDashboard,
+          active: pathname === "/",
+        },
+        {
+          name: "Stock & Inventory",
+          href: "/inventory",
+          icon: Package,
+          active: pathname.startsWith("/inventory"),
+        },
+      ],
     },
-    {
-      name: "Record Sale",
-      href: "/pos",
-      icon: ShoppingCart,
-      show: true,
-      highlight: true,
-      active: pathname === "/pos",
-    },
-    {
-      name: "Stock & Items",
-      href: "/inventory",
-      icon: Package,
-      show: true,
-      active: pathname === "/inventory",
-    },
-    {
-      name: "Finances & History",
-      href: "/reports",
-      icon: BarChart3,
-      show: isPrivileged,
-      active: pathname === "/reports" || pathname === "/sales" || pathname === "/expenses",
-    },
-    {
-      name: "Settings",
-      href: "/settings",
-      icon: Settings,
-      show: isOwner,
-      active: pathname === "/settings" || pathname === "/users" || pathname === "/audit",
-    },
+    ...(isPrivileged
+      ? [
+          {
+            title: "Financials",
+            links: [
+              {
+                name: "Profit & Loss",
+                href: "/reports",
+                icon: BarChart3,
+                active: pathname === "/reports",
+              },
+              {
+                name: "Sales Invoices",
+                href: "/sales",
+                icon: Receipt,
+                active: pathname.startsWith("/sales"),
+              },
+              {
+                name: "Store Expenses",
+                href: "/expenses",
+                icon: DollarSign,
+                active: pathname.startsWith("/expenses"),
+              },
+            ],
+          },
+        ]
+      : []),
+    ...(isOwner
+      ? [
+          {
+            title: "Management",
+            links: [
+              {
+                name: "Store Settings",
+                href: "/settings",
+                icon: Settings,
+                active: pathname === "/settings",
+              },
+              {
+                name: "Team Accounts",
+                href: "/users",
+                icon: Users,
+                active: pathname.startsWith("/users"),
+              },
+              {
+                name: "Audit Trail",
+                href: "/audit",
+                icon: ShieldCheck,
+                active: pathname.startsWith("/audit"),
+              },
+            ],
+          },
+        ]
+      : []),
   ];
 
-  const visibleLinks = navLinks.filter((l) => l.show);
+  const roleLabel =
+    user.role === "OWNER"
+      ? "Owner"
+      : user.role === "MANAGER"
+      ? "Manager"
+      : "Shop Staff";
 
-  return (
-    <header className="sticky top-0 z-40 w-full border-b border-[#222226] bg-[#0c0c0e]/95 backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-8">
-        <div className="flex items-center justify-between h-20">
-          {/* Brand Name */}
-          <Link href="/" className="flex items-center gap-3.5 group shrink-0">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 group-hover:bg-emerald-500/20 transition-all shadow-sm">
+  const roleBadgeStyle =
+    user.role === "OWNER"
+      ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+      : user.role === "MANAGER"
+      ? "bg-amber-500/10 text-amber-400 border-amber-500/20"
+      : "bg-zinc-800 text-zinc-300 border-zinc-700/60";
+
+  // Reusable Sidebar Content (Used in both Desktop Sticky & Mobile Drawer)
+  const renderSidebarContent = (isMobile = false) => (
+    <div className="flex flex-col h-full justify-between">
+      <div className="space-y-6">
+        {/* Brand Header */}
+        <div className="flex items-center justify-between pb-4 border-b border-[#222226]">
+          <Link
+            href="/"
+            onClick={() => isMobile && setMobileMenuOpen(false)}
+            className="flex items-center gap-3 group"
+          >
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 group-hover:bg-emerald-500/20 group-hover:border-emerald-500/30 transition-all shadow-sm shrink-0">
               <Store className="w-5 h-5" />
             </div>
-            <div className="flex flex-col">
-              <span className="font-extrabold text-zinc-100 text-lg tracking-tight">
+            <div className="flex flex-col min-w-0">
+              <span className="font-extrabold text-white text-base tracking-tight truncate group-hover:text-emerald-400 transition-colors">
                 {settings?.businessName || "startshopping"}
               </span>
-              <span className="text-xs text-zinc-400 font-medium">
-                Shop Manager
+              <span className="text-[11px] text-zinc-400 font-medium tracking-wide flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse" />
+                POS & Inventory
               </span>
             </div>
           </Link>
 
-          {/* Desktop Navigation (Generous spacing, clear breathing room) */}
-          <nav className="hidden md:flex items-center gap-3 lg:gap-5">
-            {visibleLinks.map((link) => {
-              const Icon = link.icon;
+          {isMobile && (
+            <button
+              onClick={() => setMobileMenuOpen(false)}
+              className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
+        </div>
 
-              if (link.highlight) {
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className={`flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-sm lg:text-base font-semibold transition-all shadow-sm ${
-                      link.active
-                        ? "bg-emerald-500 text-black shadow-emerald-500/20"
-                        : "bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/30"
-                    }`}
-                  >
-                    <Icon className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
-                    <span>{link.name}</span>
-                  </Link>
-                );
-              }
+        {/* Primary Action: Record Sale (POS) */}
+        <div>
+          <Link
+            href="/pos"
+            onClick={() => isMobile && setMobileMenuOpen(false)}
+            className={`w-full py-3 px-3.5 rounded-xl font-bold text-sm transition-all flex items-center justify-between shadow-sm group ${
+              pathname === "/pos"
+                ? "bg-emerald-500 text-black shadow-emerald-500/20"
+                : "bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/30"
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <ShoppingCart className="w-4 h-4 stroke-[2.5]" />
+              <span>Record Sale (POS)</span>
+            </div>
+            <ArrowUpRight
+              className={`w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+                pathname === "/pos" ? "text-black" : "text-emerald-400"
+              }`}
+            />
+          </Link>
+        </div>
 
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm lg:text-base font-medium transition-all ${
-                    link.active
-                      ? "bg-zinc-800 text-white font-semibold shadow-inner"
-                      : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60"
-                  }`}
-                >
-                  <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
-                  <span>{link.name}</span>
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* User profile & Sign out with clear divider */}
-          <div className="hidden md:flex items-center gap-4 lg:gap-5 border-l border-zinc-800/80 pl-5 lg:pl-6 shrink-0">
-            <div className="text-right">
-              <div className="text-sm lg:text-base font-semibold text-zinc-100">{user.name}</div>
-              <div className="text-xs text-zinc-400 uppercase tracking-wider font-semibold">
-                {user.role === "OWNER" ? "Owner" : user.role === "MANAGER" ? "Manager" : "Staff"}
+        {/* Navigation Sections */}
+        <div className="space-y-5">
+          {navSections.map((section) => (
+            <div key={section.title} className="space-y-1">
+              <div className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider px-3 mb-1.5">
+                {section.title}
+              </div>
+              <div className="space-y-0.5">
+                {section.links.map((link) => {
+                  const Icon = link.icon;
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => isMobile && setMobileMenuOpen(false)}
+                      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                        link.active
+                          ? "bg-zinc-800/90 text-white font-semibold shadow-inner border border-zinc-700/60"
+                          : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/50"
+                      }`}
+                    >
+                      <Icon
+                        className={`w-4 h-4 shrink-0 transition-colors ${
+                          link.active ? "text-emerald-400" : "text-zinc-400"
+                        }`}
+                      />
+                      <span className="truncate">{link.name}</span>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
-
-            <button
-              onClick={() => logout()}
-              title="Sign out"
-              className="p-2.5 rounded-xl text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all"
-            >
-              <LogOut className="w-4 h-4 sm:w-5 sm:h-5" />
-            </button>
-          </div>
-
-          {/* Mobile hamburger */}
-          <div className="flex md:hidden items-center gap-2">
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800"
-            >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
+          ))}
         </div>
       </div>
 
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="md:hidden border-t border-zinc-800 bg-[#0c0c0e] px-4 py-3 space-y-1">
-          <div className="pb-2 mb-2 border-b border-zinc-800 flex items-center justify-between">
-            <span className="text-sm text-zinc-200 font-semibold">{user.name}</span>
-            <span className="text-xs uppercase text-emerald-400 font-semibold px-2 py-0.5 rounded bg-emerald-500/10">
-              {user.role}
-            </span>
-          </div>
-
-          {visibleLinks.map((link) => {
-            const Icon = link.icon;
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium ${
-                  link.active
-                    ? "bg-zinc-800 text-white font-semibold"
-                    : "text-zinc-300 hover:text-white"
-                }`}
+      {/* User Footer Profile & Logout */}
+      <div className="pt-4 border-t border-[#222226] mt-6">
+        <div className="p-3 bg-[#121215] border border-[#27272a] rounded-2xl flex items-center justify-between gap-2 shadow-sm">
+          <Link
+            href="/settings"
+            title="Account & Store Settings"
+            className="flex items-center gap-2.5 min-w-0 group"
+          >
+            <div className="w-8 h-8 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-xs font-bold text-zinc-200 group-hover:border-emerald-500/50 group-hover:text-emerald-400 transition-colors shrink-0">
+              {user.name.charAt(0).toUpperCase()}
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-white truncate group-hover:text-emerald-400 transition-colors">
+                {user.name}
+              </div>
+              <span
+                className={`inline-block px-1.5 py-0.2 text-[10px] font-semibold rounded-md border mt-0.5 ${roleBadgeStyle}`}
               >
-                <Icon className="w-4 h-4" />
-                <span>{link.name}</span>
-              </Link>
-            );
-          })}
+                {roleLabel}
+              </span>
+            </div>
+          </Link>
 
-          <div className="pt-2 border-t border-zinc-800">
-            <button
-              onClick={() => logout()}
-              className="w-full flex items-center gap-2 px-3.5 py-2.5 text-sm font-medium text-rose-400 hover:bg-rose-500/10 rounded-xl"
-            >
-              <LogOut className="w-4 h-4" />
-              <span>Sign Out</span>
-            </button>
+          <button
+            onClick={() => logout()}
+            title="Sign out of account"
+            className="p-2 rounded-xl text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all shrink-0"
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      {/* 1. DESKTOP SIDEBAR (Sticky on Left Side) */}
+      <aside className="hidden md:flex md:w-64 md:shrink-0 md:sticky md:top-0 md:h-screen md:flex-col border-r border-[#222226] bg-[#0c0c0e] p-5 overflow-y-auto select-none z-30">
+        {renderSidebarContent(false)}
+      </aside>
+
+      {/* 2. MOBILE TOP BAR */}
+      <header className="md:hidden sticky top-0 z-40 w-full border-b border-[#222226] bg-[#0c0c0e]/95 backdrop-blur-md px-4 py-3 flex items-center justify-between">
+        <Link href="/" className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+            <Store className="w-4 h-4" />
+          </div>
+          <span className="font-extrabold text-white text-base tracking-tight">
+            {settings?.businessName || "startshopping"}
+          </span>
+        </Link>
+
+        <div className="flex items-center gap-2">
+          <Link
+            href="/pos"
+            className="px-3 py-1.5 bg-emerald-500 text-black text-xs font-bold rounded-lg flex items-center gap-1.5 shadow-sm"
+          >
+            <ShoppingCart className="w-3.5 h-3.5 stroke-[2.5]" />
+            <span>POS</span>
+          </Link>
+          <button
+            onClick={() => setMobileMenuOpen(true)}
+            className="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+        </div>
+      </header>
+
+      {/* 3. MOBILE SLIDE-OVER DRAWER */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 md:hidden animate-in fade-in duration-200">
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+
+          {/* Drawer Panel */}
+          <div className="fixed inset-y-0 left-0 w-72 bg-[#0c0c0e] border-r border-[#222226] p-5 shadow-2xl flex flex-col z-50 animate-in slide-in-from-left duration-200">
+            {renderSidebarContent(true)}
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 }

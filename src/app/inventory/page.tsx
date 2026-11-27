@@ -87,10 +87,10 @@ function InventoryContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col md:flex-row">
       <Navbar />
 
-      <main className="max-w-6xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6 flex-1">
+      <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -181,24 +181,14 @@ function InventoryContent() {
         <div className="bg-[#121215] border border-[#27272a] rounded-2xl overflow-hidden shadow-xl">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-[#18181c] text-zinc-300 border-b border-[#27272a]">
+              <thead className="bg-[#18181c] text-zinc-400 border-b border-[#27272a] text-xs uppercase tracking-wider">
                 <tr>
                   <th className="py-3.5 px-4 font-semibold">Product</th>
-                  <th className="py-3.5 px-4 font-semibold text-center">Stock on Hand</th>
+                  <th className="py-3.5 px-4 font-semibold text-center">Stock Level</th>
                   {canViewCost && (
-                    <th className="py-3.5 px-4 font-semibold text-right">
-                      <span className="inline-flex items-center gap-1.5 text-amber-400">
-                        <span className="w-2 h-2 rounded-full bg-amber-400" />
-                        Cost Price
-                      </span>
-                    </th>
+                    <th className="py-3.5 px-4 font-semibold text-right">Cost Price</th>
                   )}
-                  <th className="py-3.5 px-4 font-semibold text-right">
-                    <span className="inline-flex items-center gap-1.5 text-emerald-400">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                      Selling Price
-                    </span>
-                  </th>
+                  <th className="py-3.5 px-4 font-semibold text-right">Selling Price</th>
                   <th className="py-3.5 px-4 font-semibold text-right">Actions</th>
                 </tr>
               </thead>
@@ -219,7 +209,6 @@ function InventoryContent() {
                   filteredProducts.map((p) => {
                     const isOut = p.quantityOnHand <= 0;
                     const isLow = p.quantityOnHand <= p.lowStockThreshold && !isOut;
-                    const unitProfit = p.sellingPrice - p.costPrice;
 
                     return (
                       <tr key={p.id} className="hover:bg-zinc-800/30 transition-colors">
@@ -229,12 +218,12 @@ function InventoryContent() {
 
                         <td className="py-4 px-4 text-center">
                           <span
-                            className={`px-3 py-1.5 rounded-lg text-sm font-semibold inline-block border ${
+                            className={`px-3 py-1 rounded-lg text-sm font-medium inline-block ${
                               isOut
-                                ? "bg-rose-500/15 text-rose-400 border-rose-500/30"
+                                ? "bg-rose-500/10 text-rose-400 border border-rose-500/20"
                                 : isLow
-                                ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
-                                : "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                                ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                                : "bg-zinc-800 text-zinc-300"
                             }`}
                           >
                             {p.quantityOnHand} units
@@ -242,20 +231,15 @@ function InventoryContent() {
                         </td>
 
                         {canViewCost && (
-                          <td className="py-4 px-4 text-right font-mono text-amber-400 font-semibold text-base">
+                          <td className="py-4 px-4 text-right font-mono text-zinc-400 font-medium text-sm sm:text-base">
                             {formatCurrency(p.costPrice, currency)}
                           </td>
                         )}
 
                         <td className="py-4 px-4 text-right">
-                          <div className="font-bold text-emerald-400 text-base font-mono">
+                          <div className="font-semibold text-white text-base font-mono">
                             {formatCurrency(p.sellingPrice, currency)}
                           </div>
-                          {canViewCost && unitProfit > 0 && (
-                            <div className="text-[11px] text-emerald-400/80 font-medium">
-                              +{formatCurrency(unitProfit, currency)} profit/unit
-                            </div>
-                          )}
                         </td>
 
                         <td className="py-4 px-4 text-right">

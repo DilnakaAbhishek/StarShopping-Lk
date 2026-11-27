@@ -25,24 +25,30 @@ async function main() {
   });
   console.log("✓ System settings initialized");
 
-  // 2. Users (Owner, Staff, Trusted Helper / Manager)
+  // 2. Users (Owner, Worker, Staff, Helper)
   const users = [
     {
       username: "owner",
-      name: "Priyantha Perera (Owner)",
-      password: "OwnerPass@2026",
+      name: "Tharusha Perera",
+      password: "owner123",
       role: "OWNER",
+    },
+    {
+      username: "worker",
+      name: "Shop Worker",
+      password: "worker123",
+      role: "STAFF",
     },
     {
       username: "staff",
       name: "Kasun Jayasuriya (Shop Staff)",
-      password: "StaffPass@2026",
+      password: "staff123",
       role: "STAFF",
     },
     {
       username: "helper",
       name: "Nuwan Bandara (Store Manager / Helper)",
-      password: "HelperPass@2026",
+      password: "helper123",
       role: "MANAGER",
     },
   ];

@@ -20,6 +20,8 @@ import {
   Lock,
   X,
   Clock,
+  User,
+  Edit3,
 } from "lucide-react";
 
 export default function SettingsPage() {
@@ -27,6 +29,12 @@ export default function SettingsPage() {
   const router = useRouter();
 
   const [activeTab, setActiveTab] = useState<"store" | "users" | "backup" | "audit" | "security">("store");
+
+  // Owner Profile
+  const [profileName, setProfileName] = useState("");
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileSuccess, setProfileSuccess] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
 
   // Store Settings
   const [businessName, setBusinessName] = useState("");
@@ -44,6 +52,12 @@ export default function SettingsPage() {
   const [newPassword, setNewPassword] = useState("");
   const [newRole, setNewRole] = useState<"OWNER" | "MANAGER" | "STAFF">("STAFF");
   const [userLoading, setUserLoading] = useState(false);
+
+  // Edit User Modal (for Team Accounts)
+  const [editTargetUser, setEditTargetUser] = useState<any | null>(null);
+  const [editUserName, setEditUserName] = useState("");
+  const [savingEditUser, setSavingEditUser] = useState(false);
+  const [editUserError, setEditUserError] = useState<string | null>(null);
 
   // Audit Logs
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
@@ -88,6 +102,84 @@ export default function SettingsPage() {
       loadAllSettings();
     }
   }, [user, permissions, authLoading, router, loadAllSettings]);
+
+  useEffect(() => {
+    if (user?.name) {
+      setProfileName(user.name);
+    }
+  }, [user?.name]);
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    const trimmed = profileName.trim();
+    if (!trimmed || trimmed.length < 2) {
+      setProfileError("Display name must be at least 2 characters.");
+      return;
+    }
+    setSavingProfile(true);
+    setProfileError(null);
+    setProfileSuccess(false);
+
+    try {
+      const res = await fetch(`/api/users/${user.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: trimmed }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setProfileError(data.error || "Failed to update display name");
+        return;
+      }
+
+      setProfileSuccess(true);
+      await refreshUser();
+      loadAllSettings();
+      setTimeout(() => setProfileSuccess(false), 3500);
+    } catch {
+      setProfileError("Network error while updating display name.");
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const handleSaveEditUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editTargetUser) return;
+    const trimmed = editUserName.trim();
+    if (!trimmed || trimmed.length < 2) {
+      setEditUserError("Name must be at least 2 characters.");
+      return;
+    }
+
+    setSavingEditUser(true);
+    setEditUserError(null);
+    try {
+      const res = await fetch(`/api/users/${editTargetUser.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: trimmed }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setEditUserError(data.error || "Failed to update user name");
+        return;
+      }
+
+      if (editTargetUser.id === user?.id) {
+        await refreshUser();
+      }
+      setEditTargetUser(null);
+      loadAllSettings();
+    } catch {
+      setEditUserError("Network error while updating user.");
+    } finally {
+      setSavingEditUser(false);
+    }
+  };
 
   const handleSaveStore = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -222,10 +314,10 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col md:flex-row">
       <Navbar />
 
-      <main className="max-w-6xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6 flex-1">
+      <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-2.5">
             <Settings className="w-7 h-7 text-zinc-400" />
@@ -259,73 +351,165 @@ export default function SettingsPage() {
           ))}
         </div>
 
-        {/* 1. STORE PROFILE */}
+        {/* 1. STORE & OWNER PROFILE */}
         {activeTab === "store" && (
-          <div className="max-w-xl bg-[#121215] border border-[#27272a] rounded-2xl p-6 sm:p-7 space-y-5 shadow-xl">
-            {settingsSuccess && (
-              <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm rounded-xl flex items-center gap-2">
-                <CheckCircle className="w-4 h-4" />
-                <span>Store profile updated successfully.</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSaveStore} className="space-y-4 text-sm">
-              <div>
-                <label className="block text-zinc-300 text-sm font-medium mb-1.5">Store Name</label>
-                <input
-                  type="text"
-                  required
-                  value={businessName}
-                  onChange={(e) => setBusinessName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-base focus:outline-none focus:border-emerald-500"
-                />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            {/* Owner Profile & Display Name Card */}
+            <div className="bg-[#121215] border border-[#27272a] rounded-2xl p-6 sm:p-7 space-y-5 shadow-xl">
+              <div className="flex items-center justify-between pb-3 border-b border-[#27272a]">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
+                    <User className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-semibold text-white">Owner Profile</h3>
+                    <p className="text-xs text-zinc-400">Update your personal account display name</p>
+                  </div>
+                </div>
+                <span className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+                  {user?.role || "OWNER"}
+                </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              {profileSuccess && (
+                <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs sm:text-sm rounded-xl flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 shrink-0" />
+                  <span>Display name updated successfully! Sidebar and dashboard reflect your changes.</span>
+                </div>
+              )}
+
+              {profileError && (
+                <div className="p-3.5 bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs sm:text-sm rounded-xl flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{profileError}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleSaveProfile} className="space-y-4 text-sm">
                 <div>
-                  <label className="block text-zinc-300 text-sm font-medium mb-1.5">Currency Symbol</label>
+                  <label className="block text-zinc-300 text-sm font-medium mb-1.5">
+                    Account Username
+                  </label>
+                  <input
+                    type="text"
+                    disabled
+                    value={`@${user?.username || "owner"}`}
+                    className="w-full px-3.5 py-2.5 bg-[#09090b]/60 border border-zinc-800 rounded-xl text-zinc-400 font-mono text-sm cursor-not-allowed select-none"
+                  />
+                  <span className="text-[11px] text-zinc-500 mt-1 block">
+                    Account username is fixed for terminal login and audit security.
+                  </span>
+                </div>
+
+                <div>
+                  <label className="block text-zinc-300 text-sm font-medium mb-1.5">
+                    Owner Display Name *
+                  </label>
                   <input
                     type="text"
                     required
-                    value={currency}
-                    onChange={(e) => setCurrency(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none"
+                    value={profileName}
+                    onChange={(e) => setProfileName(e.target.value)}
+                    placeholder="e.g. Tharusha Perera"
+                    className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-base focus:outline-none focus:border-emerald-500"
                   />
+                  <span className="text-[11px] text-zinc-500 mt-1 block">
+                    This name appears on the left navigation, receipts, and activity audit logs.
+                  </span>
                 </div>
+
+                <div className="pt-2">
+                  <button
+                    type="submit"
+                    disabled={savingProfile || !profileName.trim() || profileName === user?.name}
+                    className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-black font-semibold rounded-xl text-sm flex items-center gap-2 transition-colors shadow-sm"
+                  >
+                    <Save className="w-4 h-4" />
+                    <span>{savingProfile ? "Saving Name..." : "Update Owner Name"}</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            {/* Store Configuration Card */}
+            <div className="bg-[#121215] border border-[#27272a] rounded-2xl p-6 sm:p-7 space-y-5 shadow-xl">
+              <div className="flex items-center justify-between pb-3 border-b border-[#27272a]">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-zinc-800 border border-zinc-700/60 flex items-center justify-center text-zinc-300 shrink-0">
+                    <Settings className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-semibold text-white">Store Identity</h3>
+                    <p className="text-xs text-zinc-400">Configure business information and receipt notes</p>
+                  </div>
+                </div>
+              </div>
+
+              {settingsSuccess && (
+                <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm rounded-xl flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 shrink-0" />
+                  <span>Store profile updated successfully.</span>
+                </div>
+              )}
+
+              <form onSubmit={handleSaveStore} className="space-y-4 text-sm">
                 <div>
-                  <label className="block text-zinc-300 text-sm font-medium mb-1.5">Timezone</label>
+                  <label className="block text-zinc-300 text-sm font-medium mb-1.5">Store Name</label>
                   <input
                     type="text"
                     required
-                    value={timezone}
-                    onChange={(e) => setTimezone(e.target.value)}
+                    value={businessName}
+                    onChange={(e) => setBusinessName(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-base focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                  <div>
+                    <label className="block text-zinc-300 text-sm font-medium mb-1.5">Currency Symbol</label>
+                    <input
+                      type="text"
+                      required
+                      value={currency}
+                      onChange={(e) => setCurrency(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-zinc-300 text-sm font-medium mb-1.5">Timezone</label>
+                    <input
+                      type="text"
+                      required
+                      value={timezone}
+                      onChange={(e) => setTimezone(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-zinc-300 text-sm font-medium mb-1.5">Receipt Footer Note</label>
+                  <input
+                    type="text"
+                    value={receiptFooter}
+                    onChange={(e) => setReceiptFooter(e.target.value)}
+                    placeholder="Thank you for shopping with us!"
                     className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none"
                   />
                 </div>
-              </div>
 
-              <div>
-                <label className="block text-zinc-300 text-sm font-medium mb-1.5">Receipt Footer Note</label>
-                <input
-                  type="text"
-                  value={receiptFooter}
-                  onChange={(e) => setReceiptFooter(e.target.value)}
-                  placeholder="Thank you for shopping with us!"
-                  className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm focus:outline-none"
-                />
-              </div>
-
-              <div className="pt-2">
-                <button
-                  type="submit"
-                  disabled={savingSettings}
-                  className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold rounded-xl text-sm flex items-center gap-2 transition-colors"
-                >
-                  <Save className="w-4 h-4" />
-                  <span>{savingSettings ? "Saving..." : "Save Store Info"}</span>
-                </button>
-              </div>
-            </form>
+                <div className="pt-2">
+                  <button
+                    type="submit"
+                    disabled={savingSettings}
+                    className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold rounded-xl text-sm flex items-center gap-2 transition-colors shadow-sm"
+                  >
+                    <Save className="w-4 h-4" />
+                    <span>{savingSettings ? "Saving..." : "Save Store Info"}</span>
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         )}
 
@@ -375,14 +559,28 @@ export default function SettingsPage() {
                         </span>
                       </td>
                       <td className="py-4 px-4 text-right">
-                        {u.id !== user?.id && (
+                        <div className="flex items-center justify-end gap-2">
                           <button
-                            onClick={() => handleToggleUser(u)}
-                            className="text-sm font-medium text-zinc-400 hover:text-white px-2.5 py-1 rounded hover:bg-zinc-800 transition-colors"
+                            onClick={() => {
+                              setEditTargetUser(u);
+                              setEditUserName(u.name);
+                              setEditUserError(null);
+                            }}
+                            className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition-colors border border-zinc-700/60 flex items-center gap-1.5"
+                            title="Update display name"
                           >
-                            {u.isActive ? "Disable" : "Enable"}
+                            <Edit3 className="w-3.5 h-3.5 text-zinc-400" />
+                            <span>Edit Name</span>
                           </button>
-                        )}
+                          {u.id !== user?.id && (
+                            <button
+                              onClick={() => handleToggleUser(u)}
+                              className="text-xs font-semibold px-2.5 py-1.5 rounded-lg text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition-colors"
+                            >
+                              {u.isActive ? "Disable" : "Enable"}
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -644,6 +842,75 @@ export default function SettingsPage() {
                   className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold rounded-xl text-sm transition-colors"
                 >
                   {userLoading ? "Saving..." : "Create User"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {/* Edit User Display Name Modal */}
+      {editTargetUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
+          <div className="bg-[#121215] border border-[#27272a] rounded-2xl w-full max-w-sm sm:max-w-md overflow-hidden shadow-2xl flex flex-col">
+            <div className="p-4 border-b border-[#27272a] flex items-center justify-between bg-[#141417]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                  <User className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-base font-semibold text-white">Update Display Name</h3>
+                  <p className="text-xs text-zinc-400 font-mono">@{editTargetUser.username}</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setEditTargetUser(null)}
+                className="text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-zinc-800 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEditUser} className="p-5 sm:p-6 space-y-4 text-sm">
+              {editUserError && (
+                <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+                  {editUserError}
+                </div>
+              )}
+
+              <div>
+                <label className="block text-zinc-300 text-sm font-medium mb-1.5">
+                  Full Display Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  autoFocus
+                  value={editUserName}
+                  onChange={(e) => setEditUserName(e.target.value)}
+                  placeholder="e.g. Tharusha Perera"
+                  className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-base focus:outline-none focus:border-emerald-500"
+                />
+                <span className="text-[11px] text-zinc-500 mt-1 block">
+                  Shown across the POS navigation, transaction receipts, and activity audit logs.
+                </span>
+              </div>
+
+              <div className="pt-2 flex justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setEditTargetUser(null)}
+                  disabled={savingEditUser}
+                  className="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-xl text-sm font-medium transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEditUser || !editUserName.trim()}
+                  className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-black font-semibold rounded-xl text-sm transition-colors flex items-center gap-1.5 shadow-sm"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>{savingEditUser ? "Saving..." : "Save Name"}</span>
                 </button>
               </div>
             </form>

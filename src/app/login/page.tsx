@@ -50,12 +50,6 @@ function LoginForm() {
     }
   };
 
-  const quickFill = (u: string, p: string) => {
-    setUsername(u);
-    setPassword(p);
-    setError(null);
-  };
-
   return (
     <div className="min-h-screen bg-[#09090b] flex flex-col justify-center items-center p-4 text-zinc-100">
       <div className="w-full max-w-sm sm:max-w-md space-y-6">
@@ -113,7 +107,7 @@ function LoginForm() {
                   autoFocus
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="e.g. owner, staff, helper"
+                  placeholder="e.g. owner or worker"
                   className="w-full pl-11 pr-4 py-3 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-base placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
                 />
               </div>
@@ -151,34 +145,6 @@ function LoginForm() {
               )}
             </button>
           </form>
-
-          {/* Quick Credential Fillers */}
-          <div className="pt-4 border-t border-zinc-800">
-            <span className="text-xs text-zinc-400 block mb-2 font-medium">Click to fill account:</span>
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <button
-                type="button"
-                onClick={() => quickFill("owner", "OwnerPass@2026")}
-                className="py-2 px-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl text-sm font-semibold text-zinc-200 transition-colors"
-              >
-                Owner
-              </button>
-              <button
-                type="button"
-                onClick={() => quickFill("staff", "StaffPass@2026")}
-                className="py-2 px-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl text-sm font-semibold text-zinc-200 transition-colors"
-              >
-                Staff
-              </button>
-              <button
-                type="button"
-                onClick={() => quickFill("helper", "HelperPass@2026")}
-                className="py-2 px-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl text-sm font-semibold text-zinc-200 transition-colors"
-              >
-                Helper
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </div>

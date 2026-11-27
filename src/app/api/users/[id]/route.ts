@@ -19,14 +19,14 @@ export async function PATCH(
   const user = await getSessionUser(req);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const perms = getPermissions(user.role);
-  if (!perms.canManageUsers) {
-    return NextResponse.json({ error: "Forbidden: Only the store owner can edit user accounts" }, { status: 403 });
-  }
-
   const { id } = await params;
   const ip = getClientIp(req);
   const userAgent = req.headers.get("user-agent") || undefined;
+
+  const perms = getPermissions(user.role);
+  if (!perms.canManageUsers && user.id !== id) {
+    return NextResponse.json({ error: "Forbidden: You can only update your own profile" }, { status: 403 });
+  }
 
   try {
     const targetUser = await prisma.user.findUnique({ where: { id } });
@@ -45,6 +45,13 @@ export async function PATCH(
     }
 
     const { name, role, isActive, newPassword } = result.data;
+
+    // Non-managers/non-owners can only update their own display name
+    if (!perms.canManageUsers) {
+      if (role !== undefined || isActive !== undefined || newPassword !== undefined) {
+        return NextResponse.json({ error: "Forbidden: You can only update your display name" }, { status: 403 });
+      }
+    }
 
     // Safety: Prevent owner from deactivating or demoting themselves
     if (user.id === targetUser.id) {

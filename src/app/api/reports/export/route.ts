@@ -23,8 +23,14 @@ export async function GET(req: NextRequest) {
     const where: any = {};
     if (startDate || endDate) {
       where.createdAt = {};
-      if (startDate) where.createdAt.gte = new Date(`${startDate}T00:00:00.000Z`);
-      if (endDate) where.createdAt.lte = new Date(`${endDate}T23:59:59.999Z`);
+      if (startDate) {
+        const d = new Date(`${startDate}T00:00:00.000Z`);
+        if (!isNaN(d.getTime())) where.createdAt.gte = d;
+      }
+      if (endDate) {
+        const d = new Date(`${endDate}T23:59:59.999Z`);
+        if (!isNaN(d.getTime())) where.createdAt.lte = d;
+      }
     }
 
     const sales = await prisma.sale.findMany({
@@ -108,7 +114,7 @@ export async function GET(req: NextRequest) {
         `"${p.name.replace(/"/g, '""')}"`,
         p.sku || "",
         p.barcode || "",
-        `"${p.category.name}"`,
+        `"${(p.category?.name || "General").replace(/"/g, '""')}"`,
         p.quantityOnHand,
         p.costPrice.toFixed(2),
         p.sellingPrice.toFixed(2),
@@ -134,8 +140,14 @@ export async function GET(req: NextRequest) {
     const where: any = { isVoided: false };
     if (startDate || endDate) {
       where.date = {};
-      if (startDate) where.date.gte = new Date(`${startDate}T00:00:00.000Z`);
-      if (endDate) where.date.lte = new Date(`${endDate}T23:59:59.999Z`);
+      if (startDate) {
+        const d = new Date(`${startDate}T00:00:00.000Z`);
+        if (!isNaN(d.getTime())) where.date.gte = d;
+      }
+      if (endDate) {
+        const d = new Date(`${endDate}T23:59:59.999Z`);
+        if (!isNaN(d.getTime())) where.date.lte = d;
+      }
     }
 
     const expenses = await prisma.expense.findMany({

@@ -15,10 +15,13 @@ import {
   AlertCircle,
   RefreshCw,
   X,
+  Edit3,
+  Save,
+  User,
 } from "lucide-react";
 
 export default function UsersPage() {
-  const { user, permissions, loading: authLoading } = useAuth();
+  const { user, permissions, refreshUser, loading: authLoading } = useAuth();
   const router = useRouter();
 
   const [users, setUsers] = useState<any[]>([]);
@@ -38,6 +41,12 @@ export default function UsersPage() {
   const [resetPasswordVal, setResetPasswordVal] = useState("");
   const [resetLoading, setResetLoading] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
+
+  // Edit User Name Modal
+  const [editTargetUser, setEditTargetUser] = useState<any | null>(null);
+  const [editUserName, setEditUserName] = useState("");
+  const [editLoading, setEditLoading] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
 
   const fetchUsers = useCallback(async () => {
     try {
@@ -160,20 +169,57 @@ export default function UsersPage() {
     }
   };
 
+  const handleSaveEditUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editTargetUser) return;
+    const trimmed = editUserName.trim();
+    if (!trimmed || trimmed.length < 2) {
+      setEditError("Name must be at least 2 characters.");
+      return;
+    }
+
+    setEditLoading(true);
+    setEditError(null);
+
+    try {
+      const res = await fetch(`/api/users/${editTargetUser.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: trimmed }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setEditError(data.error || "Failed to update user name");
+        return;
+      }
+
+      if (editTargetUser.id === user?.id) {
+        await refreshUser();
+      }
+      setEditTargetUser(null);
+      fetchUsers();
+    } catch {
+      setEditError("Network error while updating user.");
+    } finally {
+      setEditLoading(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-[#07080a] text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col md:flex-row">
       <Navbar />
 
-      <main className="max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6 flex-1">
+      <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#1c2230]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#27272a]">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-              <Users className="w-6 h-6 text-purple-400" />
-              <span>User & Role Permissions Management</span>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2.5">
+              <Users className="w-6 h-6 text-emerald-400" />
+              <span>User & Role Permissions</span>
             </h1>
-            <p className="text-xs text-slate-400 mt-1">
-              Restricted to Owner. Public registration is permanently closed. Manage team accounts, roles, and security access.
+            <p className="text-xs text-zinc-400 mt-1">
+              Restricted to Owner. Public registration is closed. Manage team accounts, roles, and security access.
             </p>
           </div>
 
@@ -181,98 +227,90 @@ export default function UsersPage() {
             <button
               onClick={fetchUsers}
               title="Refresh Users"
-              className="p-2 bg-[#121622] hover:bg-[#1a2130] border border-[#242c3d] rounded-lg text-slate-300 transition-colors"
+              className="p-2 bg-[#121215] hover:bg-zinc-800 border border-[#27272a] rounded-xl text-zinc-300 transition-colors"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
             </button>
 
             <button
               onClick={() => setShowCreateModal(true)}
-              className="flex items-center gap-1.5 px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-xs font-bold shadow-lg shadow-purple-950/40 transition-all"
+              className="flex items-center gap-1.5 px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-black rounded-xl text-xs font-bold transition-all shadow-sm"
             >
-              <UserPlus className="w-4 h-4" />
-              <span>Add Staff / Manager Account</span>
+              <UserPlus className="w-4 h-4 stroke-[2.5]" />
+              <span>Add Staff / Manager</span>
             </button>
           </div>
         </div>
 
         {/* Roles Reference Box */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="p-3.5 rounded-xl bg-[#0f131c] border border-purple-500/30 space-y-1">
+          <div className="p-4 rounded-2xl bg-[#121215] border border-[#27272a] space-y-1.5 shadow-sm">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-purple-300">ROLE: OWNER</span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-200">Full Control</span>
+              <span className="text-xs font-bold text-white tracking-wide uppercase">Owner</span>
+              <span className="text-[10px] px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 font-semibold border border-zinc-700/60">Full Control</span>
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-xs text-zinc-400 leading-relaxed">
               Access to all financial profit/loss reports, cost prices, database backups, audit logs, user management, and store settings.
             </p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-[#0f131c] border border-cyan-500/30 space-y-1">
+          <div className="p-4 rounded-2xl bg-[#121215] border border-[#27272a] space-y-1.5 shadow-sm">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-cyan-300">ROLE: MANAGER (Trusted Helper)</span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200">Store Operations</span>
+              <span className="text-xs font-bold text-white tracking-wide uppercase">Manager (Helper)</span>
+              <span className="text-[10px] px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 font-semibold border border-zinc-700/60">Operations</span>
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-xs text-zinc-400 leading-relaxed">
               Can manage inventory, restock, see costs, authorize sales overrides, record expenses, void sales, and review P&L reports.
             </p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-[#0f131c] border border-emerald-500/30 space-y-1">
+          <div className="p-4 rounded-2xl bg-[#121215] border border-[#27272a] space-y-1.5 shadow-sm">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-emerald-300">ROLE: SHOP STAFF</span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200">Point of Sale</span>
+              <span className="text-xs font-bold text-white tracking-wide uppercase">Shop Staff</span>
+              <span className="text-[10px] px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 font-semibold border border-zinc-700/60">Point of Sale</span>
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-xs text-zinc-400 leading-relaxed">
               Can record sales and view inventory needed for selling. Wholesale cost prices and financial profit figures are strictly hidden.
             </p>
           </div>
         </div>
 
         {/* Users Table */}
-        <div className="bg-[#0f131c] border border-[#1c2230] rounded-xl overflow-hidden shadow-xl">
+        <div className="bg-[#121215] border border-[#27272a] rounded-2xl overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#141924] text-slate-400 border-b border-[#1c2230]">
+              <thead className="bg-[#141417] text-zinc-400 uppercase tracking-wider font-semibold border-b border-[#27272a]">
                 <tr>
-                  <th className="py-3 px-4 font-medium">Username</th>
-                  <th className="py-3 px-4 font-medium">Full Name</th>
-                  <th className="py-3 px-4 font-medium">Assigned Role</th>
-                  <th className="py-3 px-4 font-medium text-center">Status</th>
-                  <th className="py-3 px-4 font-medium">Last Login</th>
-                  <th className="py-3 px-4 font-medium">Account Created</th>
-                  <th className="py-3 px-4 font-medium text-right">Actions</th>
+                  <th className="py-3 px-4">Username</th>
+                  <th className="py-3 px-4">Full Name</th>
+                  <th className="py-3 px-4">Assigned Role</th>
+                  <th className="py-3 px-4 text-center">Status</th>
+                  <th className="py-3 px-4">Last Login</th>
+                  <th className="py-3 px-4">Account Created</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1c2230] text-slate-200">
+              <tbody className="divide-y divide-[#27272a] text-zinc-200">
                 {loading ? (
                   <tr>
-                    <td colSpan={7} className="py-12 text-center text-slate-400">
+                    <td colSpan={7} className="py-12 text-center text-zinc-500">
                       Loading user accounts...
                     </td>
                   </tr>
                 ) : (
                   users.map((u) => (
-                    <tr key={u.id} className="hover:bg-[#141926]/50 transition-colors">
+                    <tr key={u.id} className="hover:bg-zinc-900/50 transition-colors">
                       <td className="py-3 px-4 font-mono font-bold text-white">
                         @{u.username}
                       </td>
-                      <td className="py-3 px-4 text-slate-300">
+                      <td className="py-3 px-4 text-zinc-300">
                         {u.name}
                         {u.id === user?.id && (
-                          <span className="ml-2 text-[10px] text-purple-400 italic">(You)</span>
+                          <span className="ml-2 text-[10px] text-emerald-400 font-semibold italic">(You)</span>
                         )}
                       </td>
                       <td className="py-3 px-4">
-                        <span
-                          className={`px-2 py-0.5 rounded text-[11px] font-semibold border ${
-                            u.role === "OWNER"
-                              ? "bg-purple-500/15 text-purple-300 border-purple-500/30"
-                              : u.role === "MANAGER"
-                              ? "bg-cyan-500/15 text-cyan-300 border-cyan-500/30"
-                              : "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
-                          }`}
-                        >
+                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-zinc-800 text-zinc-300 border border-zinc-700/60">
                           {u.role}
                         </span>
                       </td>
@@ -289,14 +327,26 @@ export default function UsersPage() {
                           </span>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-slate-400 whitespace-nowrap">
+                      <td className="py-3 px-4 text-zinc-400 whitespace-nowrap">
                         {formatDate(u.lastLoginAt, true)}
                       </td>
-                      <td className="py-3 px-4 text-slate-400 whitespace-nowrap">
+                      <td className="py-3 px-4 text-zinc-400 whitespace-nowrap">
                         {formatDate(u.createdAt, false)}
                       </td>
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            onClick={() => {
+                              setEditTargetUser(u);
+                              setEditUserName(u.name);
+                              setEditError(null);
+                            }}
+                            title="Edit user display name"
+                            className="p-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white rounded-lg transition-colors border border-zinc-700/60"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+
                           <button
                             onClick={() => {
                               setResetTargetUser(u);
@@ -304,7 +354,7 @@ export default function UsersPage() {
                               setResetError(null);
                             }}
                             title="Reset user password"
-                            className="p-1.5 bg-[#1a2130] hover:bg-slate-700 text-slate-300 rounded transition-colors"
+                            className="p-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-lg transition-colors border border-zinc-700/60"
                           >
                             <Key className="w-3.5 h-3.5" />
                           </button>
@@ -312,7 +362,7 @@ export default function UsersPage() {
                           {u.id !== user?.id && (
                             <button
                               onClick={() => toggleUserStatus(u)}
-                              className={`px-2 py-1 rounded text-[11px] font-semibold border transition-colors ${
+                              className={`px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
                                 u.isActive
                                   ? "bg-rose-500/10 hover:bg-rose-600 text-rose-300 hover:text-white border-rose-500/30"
                                   : "bg-emerald-500/10 hover:bg-emerald-600 text-emerald-300 hover:text-white border-emerald-500/30"
@@ -335,15 +385,15 @@ export default function UsersPage() {
       {/* Create User Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-[#0f131c] border border-[#242c3d] rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col">
-            <div className="p-4 border-b border-[#1c2230] flex items-center justify-between bg-[#121622]">
+          <div className="bg-[#121215] border border-[#27272a] rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col">
+            <div className="p-4 border-b border-[#27272a] flex items-center justify-between bg-[#141417]">
               <div className="flex items-center gap-2">
-                <UserPlus className="w-5 h-5 text-purple-400" />
+                <UserPlus className="w-5 h-5 text-emerald-400" />
                 <h3 className="text-sm font-bold text-white">Create New User Account</h3>
               </div>
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="p-1.5 text-slate-400 hover:text-white hover:bg-[#1a2130] rounded-lg transition-colors"
+                className="p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-lg transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -358,7 +408,7 @@ export default function UsersPage() {
               )}
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-zinc-300 mb-1">
                   Username (Unique handle) *
                 </label>
                 <input
@@ -368,12 +418,12 @@ export default function UsersPage() {
                   placeholder="e.g. kasun2, bandara"
                   value={newUsername}
                   onChange={(e) => setNewUsername(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#080a0f] border border-[#242c3d] rounded-lg text-sm text-white focus:outline-none focus:border-purple-500 font-mono"
+                  className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500 font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-zinc-300 mb-1">
                   Full Name / Display Name *
                 </label>
                 <input
@@ -382,18 +432,18 @@ export default function UsersPage() {
                   placeholder="e.g. Kasun Fernando"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#080a0f] border border-[#242c3d] rounded-lg text-sm text-white focus:outline-none focus:border-purple-500"
+                  className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-zinc-300 mb-1">
                   Assigned Security Role *
                 </label>
                 <select
                   value={newRole}
                   onChange={(e) => setNewRole(e.target.value as any)}
-                  className="w-full px-3 py-2 bg-[#080a0f] border border-[#242c3d] rounded-lg text-sm text-white focus:outline-none focus:border-purple-500"
+                  className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
                 >
                   <option value="STAFF">SHOP STAFF (Record sales, view stock only)</option>
                   <option value="MANAGER">STORE MANAGER (Inventory, costs, expenses, reports)</option>
@@ -402,7 +452,7 @@ export default function UsersPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-zinc-300 mb-1">
                   Initial Password (Minimum 6 characters) *
                 </label>
                 <input
@@ -411,7 +461,7 @@ export default function UsersPage() {
                   placeholder="••••••••••••"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#080a0f] border border-[#242c3d] rounded-lg text-sm text-white focus:outline-none focus:border-purple-500 font-mono"
+                  className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500 font-mono"
                 />
               </div>
 
@@ -420,14 +470,14 @@ export default function UsersPage() {
                   type="button"
                   onClick={() => setShowCreateModal(false)}
                   disabled={createLoading}
-                  className="px-4 py-2 bg-[#161b26] hover:bg-[#1e2434] text-slate-300 rounded-lg text-xs font-medium transition-colors"
+                  className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-xl text-xs font-medium transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={createLoading}
-                  className="px-5 py-2 bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white rounded-lg text-xs font-bold transition-all shadow-md"
+                  className="px-5 py-2 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-black rounded-xl text-xs font-bold transition-all shadow-sm"
                 >
                   {createLoading ? "Creating..." : "Create Account"}
                 </button>
@@ -440,9 +490,9 @@ export default function UsersPage() {
       {/* Reset Password Modal */}
       {resetTargetUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-[#0f131c] border border-[#242c3d] rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl flex flex-col p-5 space-y-4">
+          <div className="bg-[#121215] border border-[#27272a] rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl flex flex-col p-5 space-y-4">
             <div className="flex items-center gap-2">
-              <Key className="w-5 h-5 text-amber-400" />
+              <Key className="w-5 h-5 text-emerald-400" />
               <h3 className="text-sm font-bold text-white">
                 Reset Password: @{resetTargetUser.username}
               </h3>
@@ -457,7 +507,7 @@ export default function UsersPage() {
 
             <form onSubmit={handleResetPassword} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-zinc-300 mb-1">
                   Enter New Password
                 </label>
                 <input
@@ -467,7 +517,7 @@ export default function UsersPage() {
                   placeholder="••••••••••••"
                   value={resetPasswordVal}
                   onChange={(e) => setResetPasswordVal(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#080a0f] border border-[#242c3d] rounded-lg text-sm text-white focus:outline-none focus:border-amber-500 font-mono"
+                  className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500 font-mono"
                 />
               </div>
 
@@ -476,16 +526,80 @@ export default function UsersPage() {
                   type="button"
                   onClick={() => setResetTargetUser(null)}
                   disabled={resetLoading}
-                  className="px-4 py-2 bg-[#161b26] hover:bg-[#1e2434] text-slate-300 rounded-lg text-xs font-medium transition-colors"
+                  className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-xl text-xs font-medium transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={resetLoading}
-                  className="px-4 py-2 bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white rounded-lg text-xs font-bold transition-all"
+                  className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-black rounded-xl text-xs font-bold transition-all shadow-sm"
                 >
                   {resetLoading ? "Saving..." : "Set New Password"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {/* Edit User Display Name Modal */}
+      {editTargetUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-[#121215] border border-[#27272a] rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl flex flex-col p-5 space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
+              <div className="flex items-center gap-2">
+                <User className="w-5 h-5 text-emerald-400" />
+                <h3 className="text-sm font-bold text-white">
+                  Edit Name: @{editTargetUser.username}
+                </h3>
+              </div>
+              <button
+                onClick={() => setEditTargetUser(null)}
+                className="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-zinc-800"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {editError && (
+              <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                <span>{editError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSaveEditUser} className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-zinc-300 mb-1">
+                  Full Display Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  autoFocus
+                  placeholder="e.g. Tharusha Perera"
+                  value={editUserName}
+                  onChange={(e) => setEditUserName(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setEditTargetUser(null)}
+                  disabled={editLoading}
+                  className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-xl text-xs font-medium transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={editLoading || !editUserName.trim()}
+                  className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-black rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>{editLoading ? "Saving..." : "Save Name"}</span>
                 </button>
               </div>
             </form>

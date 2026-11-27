@@ -49,8 +49,14 @@ export async function GET(req: NextRequest) {
 
     if (startDate || endDate) {
       where.date = {};
-      if (startDate) where.date.gte = new Date(`${startDate}T00:00:00.000Z`);
-      if (endDate) where.date.lte = new Date(`${endDate}T23:59:59.999Z`);
+      if (startDate) {
+        const d = new Date(`${startDate}T00:00:00.000Z`);
+        if (!isNaN(d.getTime())) where.date.gte = d;
+      }
+      if (endDate) {
+        const d = new Date(`${endDate}T23:59:59.999Z`);
+        if (!isNaN(d.getTime())) where.date.lte = d;
+      }
     }
 
     const expenses = await prisma.expense.findMany({
@@ -108,7 +114,13 @@ export async function POST(req: NextRequest) {
         },
       },
     });
-    const expenseNumber = `EXP-${datePrefix}-${String(countToday + 1).padStart(4, "0")}`;
+    let candidate = `EXP-${datePrefix}-${String(countToday + 1).padStart(4, "0")}`;
+    let suffix = 1;
+    while (await prisma.expense.findUnique({ where: { expenseNumber: candidate } })) {
+      candidate = `EXP-${datePrefix}-${String(countToday + 1 + suffix).padStart(4, "0")}`;
+      suffix++;
+    }
+    const expenseNumber = candidate;
 
     const expense = await prisma.expense.create({
       data: {

@@ -52,10 +52,12 @@ export async function GET(req: NextRequest) {
     if (startDate || endDate) {
       where.createdAt = {};
       if (startDate) {
-        where.createdAt.gte = new Date(`${startDate}T00:00:00.000Z`);
+        const d = new Date(`${startDate}T00:00:00.000Z`);
+        if (!isNaN(d.getTime())) where.createdAt.gte = d;
       }
       if (endDate) {
-        where.createdAt.lte = new Date(`${endDate}T23:59:59.999Z`);
+        const d = new Date(`${endDate}T23:59:59.999Z`);
+        if (!isNaN(d.getTime())) where.createdAt.lte = d;
       }
     }
 
@@ -256,7 +258,13 @@ export async function POST(req: NextRequest) {
             },
           },
         });
-        saleNumber = `INV-${datePrefix}-${String(countToday + 1).padStart(4, "0")}`;
+        let candidate = `INV-${datePrefix}-${String(countToday + 1).padStart(4, "0")}`;
+        let suffix = 1;
+        while (await tx.sale.findUnique({ where: { saleNumber: candidate } })) {
+          candidate = `INV-${datePrefix}-${String(countToday + 1 + suffix).padStart(4, "0")}`;
+          suffix++;
+        }
+        saleNumber = candidate;
       }
 
       const change = amountPaid > 0 ? Math.max(0, amountPaid - finalTotalAmount) : 0;

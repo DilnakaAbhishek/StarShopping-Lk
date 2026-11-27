@@ -80,10 +80,10 @@ export default function DashboardPage() {
     : summaryData?.products || [];
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col md:flex-row">
       <Navbar />
 
-      <main className="max-w-6xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6 flex-1">
+      <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
         {/* Welcome Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -114,115 +114,76 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* 3 Main Metric Cards with Distinct Purpose Colors */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {/* 1. Today's Sales -> Blue / Sky theme */}
-          <div className="p-6 rounded-2xl bg-gradient-to-b from-sky-500/10 via-[#121215] to-[#121215] border border-sky-500/25 shadow-lg">
-            <div className="flex items-center justify-between text-sky-400 text-sm font-semibold">
-              <span className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse" />
-                Today&apos;s Sales Revenue
-              </span>
-              <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
-                <DollarSign className="w-5 h-5" />
+        {/* 3 Main Metric Cards - Clean Professional Style */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+          {/* 1. Today's Sales */}
+          <div className="p-6 rounded-2xl bg-[#121215] border border-[#27272a] shadow-sm">
+            <div className="flex items-center justify-between text-zinc-400 text-sm font-medium">
+              <span>Today&apos;s Sales Revenue</span>
+              <div className="w-9 h-9 rounded-xl bg-zinc-800/80 border border-zinc-700/60 flex items-center justify-center text-zinc-300">
+                <DollarSign className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-3xl font-extrabold text-white mt-3 tracking-tight">
+            <div className="text-3xl font-bold text-white mt-3 tracking-tight font-mono">
               {formatCurrency(summaryData?.summary?.salesRevenue || 0, currency)}
             </div>
-            <div className="text-sm text-sky-300/80 mt-2 flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 font-medium text-xs">
-                {summaryData?.summary?.completedSalesCount || recentSales.length} sales
-              </span>
-              <span>recorded today</span>
+            <div className="text-xs text-zinc-500 mt-2 font-medium">
+              {summaryData?.summary?.completedSalesCount || recentSales.length} transactions recorded today
             </div>
           </div>
 
-          {/* 2. Today's Profit -> Emerald / Green theme */}
+          {/* 2. Today's Profit */}
           {isPrivileged ? (
-            <div className="p-6 rounded-2xl bg-gradient-to-b from-emerald-500/10 via-[#121215] to-[#121215] border border-emerald-500/25 shadow-lg">
-              <div className="flex items-center justify-between text-emerald-400 text-sm font-semibold">
-                <span className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                  Today&apos;s Gross Profit
-                </span>
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-                  <TrendingUp className="w-5 h-5" />
+            <div className="p-6 rounded-2xl bg-[#121215] border border-[#27272a] shadow-sm">
+              <div className="flex items-center justify-between text-zinc-400 text-sm font-medium">
+                <span>Today&apos;s Gross Profit</span>
+                <div className="w-9 h-9 rounded-xl bg-zinc-800/80 border border-zinc-700/60 flex items-center justify-center text-emerald-400">
+                  <TrendingUp className="w-4 h-4" />
                 </div>
               </div>
-              <div className="text-3xl font-extrabold text-emerald-400 mt-3 tracking-tight">
+              <div className="text-3xl font-bold text-emerald-400 mt-3 tracking-tight font-mono">
                 {formatCurrency(summaryData?.summary?.grossProfit || 0, currency)}
               </div>
-              <div className="text-sm text-emerald-300/80 mt-2 flex items-center gap-2">
-                <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 font-medium text-xs">
-                  {summaryData?.summary?.grossMarginPercent?.toFixed(1) || 0}% margin
-                </span>
-                <span>take-home profit</span>
+              <div className="text-xs text-zinc-500 mt-2 font-medium">
+                Margin: {summaryData?.summary?.grossMarginPercent?.toFixed(1) || 0}% of sales
               </div>
             </div>
           ) : (
-            <div className="p-6 rounded-2xl bg-gradient-to-b from-emerald-500/10 via-[#121215] to-[#121215] border border-emerald-500/25 shadow-lg">
-              <div className="flex items-center justify-between text-emerald-400 text-sm font-semibold">
-                <span>Register Ready</span>
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-                  <ShoppingCart className="w-5 h-5" />
+            <div className="p-6 rounded-2xl bg-[#121215] border border-[#27272a] shadow-sm">
+              <div className="flex items-center justify-between text-zinc-400 text-sm font-medium">
+                <span>Register Status</span>
+                <div className="w-9 h-9 rounded-xl bg-zinc-800/80 border border-zinc-700/60 flex items-center justify-center text-zinc-300">
+                  <ShoppingCart className="w-4 h-4" />
                 </div>
               </div>
               <div className="text-2xl font-bold text-white mt-3">
-                Point of Sale Open
+                Register Ready
               </div>
-              <div className="text-sm text-zinc-400 mt-2">
-                Fast product checkout
+              <div className="text-xs text-zinc-500 mt-2 font-medium">
+                Fast product checkout active
               </div>
             </div>
           )}
 
-          {/* 3. Stock Health -> Amber (low) or Emerald (good) */}
-          <div
-            className={`p-6 rounded-2xl bg-gradient-to-b ${
-              lowStockList.length > 0
-                ? "from-amber-500/10 via-[#121215] to-[#121215] border border-amber-500/25"
-                : "from-zinc-800/40 via-[#121215] to-[#121215] border border-[#27272a]"
-            } shadow-lg`}
-          >
-            <div className="flex items-center justify-between text-sm font-semibold">
-              <span
-                className={
-                  lowStockList.length > 0
-                    ? "text-amber-400 flex items-center gap-2"
-                    : "text-zinc-300 flex items-center gap-2"
-                }
-              >
-                <span
-                  className={`w-2.5 h-2.5 rounded-full ${
-                    lowStockList.length > 0
-                      ? "bg-amber-400 animate-pulse"
-                      : "bg-emerald-400"
-                  }`}
-                />
-                Stock Health
-              </span>
-              <div
-                className={`w-9 h-9 rounded-xl flex items-center justify-center ${
-                  lowStockList.length > 0
-                    ? "bg-amber-500/15 border border-amber-500/30 text-amber-400"
-                    : "bg-zinc-800 border border-zinc-700 text-zinc-300"
-                }`}
-              >
-                <Package className="w-5 h-5" />
+          {/* 3. Stock Health */}
+          <div className="p-6 rounded-2xl bg-[#121215] border border-[#27272a] shadow-sm">
+            <div className="flex items-center justify-between text-zinc-400 text-sm font-medium">
+              <span>Stock Status</span>
+              <div className="w-9 h-9 rounded-xl bg-zinc-800/80 border border-zinc-700/60 flex items-center justify-center text-zinc-300">
+                <Package className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-3xl font-extrabold mt-3 tracking-tight">
+            <div className="text-3xl font-bold text-white mt-3 tracking-tight">
               {lowStockList.length > 0 ? (
-                <span className="text-amber-400">{lowStockList.length} Items Low</span>
+                <span className="text-amber-400">{lowStockList.length} Low</span>
               ) : (
-                <span className="text-emerald-400">All Good</span>
+                <span className="text-zinc-100">Optimal</span>
               )}
             </div>
-            <div className="text-sm text-zinc-400 mt-2">
+            <div className="text-xs text-zinc-500 mt-2 font-medium">
               {lowStockList.length > 0
-                ? "Restock recommended"
-                : "No items running below threshold"}
+                ? "Items running below alert threshold"
+                : "All items adequately stocked"}
             </div>
           </div>
         </div>
@@ -230,12 +191,12 @@ export default function DashboardPage() {
         {/* Two Column Layout: Recent Sales & Restock List */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Recent Sales (2 cols) */}
-          <div className="lg:col-span-2 bg-[#121215] border border-[#27272a] rounded-2xl p-6 space-y-4">
+          <div className="lg:col-span-2 bg-[#121215] border border-[#27272a] rounded-2xl p-6 space-y-4 shadow-sm">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-semibold text-white">Recent Transactions</h3>
               <Link
                 href="/reports"
-                className="text-sm text-zinc-400 hover:text-emerald-400 flex items-center gap-1.5 transition-colors font-medium"
+                className="text-sm text-zinc-400 hover:text-white flex items-center gap-1.5 transition-colors font-medium"
               >
                 <span>View all</span>
                 <ArrowRight className="w-4 h-4" />
@@ -255,35 +216,27 @@ export default function DashboardPage() {
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-zinc-100">
+                        <span className="font-semibold text-zinc-100 font-mono">
                           {sale.saleNumber}
                         </span>
-                        {sale.status === "VOIDED" ? (
-                          <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-500/15 text-rose-400">
+                        {sale.status === "VOIDED" && (
+                          <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
                             Voided
                           </span>
-                        ) : isPrivileged && sale.grossProfit !== undefined ? (
-                          <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/15 text-emerald-400">
-                            +{formatCurrency(sale.grossProfit, currency)} profit
-                          </span>
-                        ) : null}
+                        )}
                       </div>
-                      <div className="text-xs text-zinc-400 mt-0.5">
+                      <div className="text-xs text-zinc-500 mt-0.5">
                         {formatDate(sale.createdAt, true)} &bull; {sale.items?.length || 1} item(s)
                       </div>
                     </div>
 
                     <div className="flex items-center gap-3">
                       <div className="text-right">
-                        <div className="font-bold text-white text-base">
+                        <div className="font-bold text-white text-base font-mono">
                           {formatCurrency(sale.totalAmount, currency)}
                         </div>
-                        <div className="text-xs text-zinc-400 font-medium">
-                          {sale.paymentMethod === "CASH" ? (
-                            <span className="text-emerald-400/80">Cash</span>
-                          ) : (
-                            <span className="text-sky-400/80">{sale.paymentMethod}</span>
-                          )}
+                        <div className="text-xs text-zinc-500 font-medium">
+                          {sale.paymentMethod}
                         </div>
                       </div>
 

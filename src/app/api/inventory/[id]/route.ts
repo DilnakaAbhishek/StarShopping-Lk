@@ -25,10 +25,10 @@ const stockAdjustmentSchema = z.object({
     "ADJUSTMENT_CORRECTION",
     "ADJUSTMENT_EXPIRED",
     "RETURN",
-  ]),
+  ]).default("RESTOCK"),
   quantityChange: z.number().refine((val) => val !== 0, "Quantity change cannot be zero"),
   unitCost: z.number().min(0).optional(),
-  reason: z.string().min(3, "A clear reason or explanation is required for stock adjustments").trim(),
+  reason: z.string().trim().optional().default("Restock inventory"),
   reference: z.string().trim().optional().nullable(),
 });
 

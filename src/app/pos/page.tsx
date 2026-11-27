@@ -31,15 +31,19 @@ export default function PosPage() {
   const router = useRouter();
 
   const [products, setProducts] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [loading, setLoading] = useState(true);
 
   // Cart
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [trackingNumber, setTrackingNumber] = useState<string>("");
   const [showExtras, setShowExtras] = useState(false);
   const [discountAmount, setDiscountAmount] = useState<string>("");
-  const [paymentMethod, setPaymentMethod] = useState<"CASH" | "CARD" | "BANK_TRANSFER" | "OTHER">("CASH");
+  const [paymentMethod, setPaymentMethod] = useState<
+    "CASH" | "CARD" | "BANK_TRANSFER" | "OTHER"
+  >("CASH");
+  const [trackingNumber, setTrackingNumber] = useState<string>("");
   const [saleNotes, setSaleNotes] = useState<string>("");
   const [managerOverride, setManagerOverride] = useState<boolean>(false);
 
@@ -51,8 +55,13 @@ export default function PosPage() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const prodRes = await fetch("/api/inventory").then((r) => r.json());
+      const [prodRes, catRes] = await Promise.all([
+        fetch("/api/inventory").then((r) => r.json()),
+        fetch("/api/inventory/categories").then((r) => r.json()),
+      ]);
+
       if (prodRes.products) setProducts(prodRes.products);
+      if (catRes.categories) setCategories(catRes.categories);
     } catch (err) {
       console.error("Failed to load inventory:", err);
     } finally {
@@ -73,12 +82,18 @@ export default function PosPage() {
 
   // Filter products
   const filteredProducts = useMemo(() => {
-    const q = searchQuery.toLowerCase().trim();
     return products.filter((p) => {
-      const matchSearch = !q || p.name.toLowerCase().includes(q);
-      return matchSearch && !p.isArchived;
+      const matchCat =
+        selectedCategory === "ALL" || p.categoryId === selectedCategory;
+      const q = searchQuery.toLowerCase().trim();
+      const matchSearch =
+        !q ||
+        p.name.toLowerCase().includes(q) ||
+        (p.sku && p.sku.toLowerCase().includes(q)) ||
+        (p.barcode && p.barcode.toLowerCase().includes(q));
+      return matchCat && matchSearch && !p.isArchived;
     });
-  }, [products, searchQuery]);
+  }, [products, selectedCategory, searchQuery]);
 
   // Cart Actions
   const addToCart = (product: any) => {
@@ -90,21 +105,25 @@ export default function PosPage() {
         next[idx].quantity += 1;
         return next;
       }
-      return [...prev, { product, quantity: 1, unitPrice: product.sellingPrice }];
+      return [
+        ...prev,
+        { product, quantity: 1, unitPrice: product.sellingPrice },
+      ];
     });
   };
 
   const updateQty = (productId: string, delta: number) => {
-    setCart((prev) =>
-      prev
-        .map((i) => {
-          if (i.product.id === productId) {
-            const nextQty = i.quantity + delta;
-            return nextQty > 0 ? { ...i, quantity: nextQty } : null;
-          }
-          return i;
-        })
-        .filter(Boolean) as CartItem[]
+    setCart(
+      (prev) =>
+        prev
+          .map((i) => {
+            if (i.product.id === productId) {
+              const nextQty = i.quantity + delta;
+              return nextQty > 0 ? { ...i, quantity: nextQty } : null;
+            }
+            return i;
+          })
+          .filter(Boolean) as CartItem[],
     );
   };
 
@@ -114,7 +133,6 @@ export default function PosPage() {
 
   const clearCart = () => {
     setCart([]);
-    setTrackingNumber("");
     setDiscountAmount("");
     setSaleNotes("");
     setManagerOverride(false);
@@ -124,15 +142,18 @@ export default function PosPage() {
   // Totals
   const subtotal = useMemo(
     () => cart.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0),
-    [cart]
+    [cart],
   );
-  const discount = Math.min(subtotal, Math.max(0, parseFloat(discountAmount) || 0));
+  const discount = Math.min(
+    subtotal,
+    Math.max(0, parseFloat(discountAmount) || 0),
+  );
   const netTotal = Math.max(0, subtotal - discount);
 
   // Check stock
   const stockDeficit = useMemo(
     () => cart.filter((i) => i.quantity > i.product.quantityOnHand),
-    [cart]
+    [cart],
   );
   const hasDeficit = stockDeficit.length > 0;
 
@@ -149,8 +170,11 @@ export default function PosPage() {
     if (hasDeficit && !managerOverride) {
       setErrorMessage(
         `Insufficient stock for: ${stockDeficit
-          .map((i) => `${i.product.name} (Only ${i.product.quantityOnHand} available)`)
-          .join(", ")}.`
+          .map(
+            (i) =>
+              `${i.product.name} (Only ${i.product.quantityOnHand} available)`,
+          )
+          .join(", ")}.`,
       );
       return;
     }
@@ -158,7 +182,6 @@ export default function PosPage() {
     setSubmitting(true);
     try {
       const payload = {
-        trackingNumber: trackingNumber.trim() || undefined,
         items: cart.map((i) => ({
           productId: i.product.id,
           quantity: i.quantity,
@@ -170,6 +193,7 @@ export default function PosPage() {
         amountPaid: netTotal,
         notes: saleNotes.trim() || undefined,
         managerOverride,
+        trackingNumber: trackingNumber.trim() || undefined,
       };
 
       const res = await fetch("/api/sales", {
@@ -185,6 +209,7 @@ export default function PosPage() {
       }
 
       setCompletedSale(data.sale);
+      setTrackingNumber("");
       clearCart();
       loadData();
     } catch {
@@ -195,10 +220,10 @@ export default function PosPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col md:flex-row">
       <Navbar />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 flex flex-col lg:flex-row gap-6">
+      <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto p-4 sm:p-6 flex flex-col lg:flex-row gap-6">
         {/* LEFT COLUMN: Product Catalog (Simple, clean cards) */}
         <div className="flex-1 flex flex-col gap-4 min-w-0">
           {/* Search Bar */}
@@ -222,8 +247,35 @@ export default function PosPage() {
             )}
           </div>
 
+          {/* Category Filter Pills */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 text-sm">
+            <button
+              onClick={() => setSelectedCategory("ALL")}
+              className={`px-3.5 py-2 rounded-xl whitespace-nowrap font-medium transition-colors ${
+                selectedCategory === "ALL"
+                  ? "bg-zinc-200 text-black font-semibold"
+                  : "bg-[#141417] text-zinc-400 hover:text-white border border-[#27272a]"
+              }`}
+            >
+              All ({products.length})
+            </button>
+            {categories.map((c) => (
+              <button
+                key={c.id}
+                onClick={() => setSelectedCategory(c.id)}
+                className={`px-3.5 py-2 rounded-xl whitespace-nowrap font-medium transition-colors ${
+                  selectedCategory === c.id
+                    ? "bg-zinc-200 text-black font-semibold"
+                    : "bg-[#141417] text-zinc-400 hover:text-white border border-[#27272a]"
+                }`}
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
+
           {/* Product Grid */}
-          <div className="flex-1 overflow-y-auto max-h-[calc(100vh-175px)] pr-1">
+          <div className="flex-1 overflow-y-auto max-h-[calc(100vh-230px)] pr-1">
             {loading ? (
               <div className="py-20 text-center text-zinc-500 text-base">
                 Loading products...
@@ -256,22 +308,23 @@ export default function PosPage() {
                       )}
 
                       <div>
-                        <h4 className="text-base font-semibold text-zinc-100 line-clamp-2">
+                        <span className="text-xs text-zinc-400 block truncate font-medium">
+                          {p.category?.name}
+                        </span>
+                        <h4 className="text-base font-semibold text-zinc-100 mt-1 line-clamp-2">
                           {p.name}
                         </h4>
                       </div>
 
                       <div className="mt-4 pt-2.5 border-t border-zinc-800/80 flex items-center justify-between">
-                        <span className="text-base font-bold text-emerald-400 font-mono">
+                        <span className="text-base font-bold text-emerald-400">
                           {formatCurrency(p.sellingPrice, currency)}
                         </span>
                         <span
-                          className={`text-xs font-semibold px-2 py-0.5 rounded-md border ${
+                          className={`text-xs font-semibold px-2 py-0.5 rounded-md ${
                             isOut
-                              ? "bg-rose-500/15 text-rose-400 border-rose-500/30"
-                              : p.quantityOnHand <= p.lowStockThreshold
-                              ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
-                              : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                              ? "bg-rose-500/15 text-rose-400"
+                              : "bg-zinc-800 text-zinc-300"
                           }`}
                         >
                           {p.quantityOnHand} in stock
@@ -291,7 +344,9 @@ export default function PosPage() {
           <div className="p-4 border-b border-[#27272a] flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <ShoppingCart className="w-5 h-5 text-emerald-400" />
-              <h3 className="text-base font-semibold text-white">Current Order</h3>
+              <h3 className="text-base font-semibold text-white">
+                Current Order
+              </h3>
               <span className="text-sm text-zinc-400">({cart.length})</span>
             </div>
 
@@ -365,7 +420,10 @@ export default function PosPage() {
 
                       {/* Line Subtotal */}
                       <div className="text-sm font-bold text-zinc-100">
-                        {formatCurrency(item.quantity * item.unitPrice, currency)}
+                        {formatCurrency(
+                          item.quantity * item.unitPrice,
+                          currency,
+                        )}
                       </div>
                     </div>
                   </div>
@@ -375,7 +433,10 @@ export default function PosPage() {
           </div>
 
           {/* Checkout Controls */}
-          <form onSubmit={handleCheckout} className="p-4 border-t border-[#27272a] bg-[#141417] rounded-b-2xl space-y-3.5">
+          <form
+            onSubmit={handleCheckout}
+            className="p-4 border-t border-[#27272a] bg-[#141417] rounded-b-2xl space-y-3.5"
+          >
             {errorMessage && (
               <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-start gap-2 text-sm text-rose-300">
                 <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400 mt-0.5" />
@@ -383,21 +444,23 @@ export default function PosPage() {
               </div>
             )}
 
-            {/* Manual Tracking Number / Order # Input */}
+            {/* Tracking / Order # Input */}
             <div>
               <label className="block text-xs text-zinc-300 font-semibold mb-1.5 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
-                  <Barcode className="w-3.5 h-3.5 text-sky-400" />
+                  <Barcode className="w-3.5 h-3.5 text-zinc-400" />
                   Tracking / Order Number
                 </span>
-                <span className="text-[11px] text-zinc-500 font-normal">Leave blank to auto-generate</span>
+                <span className="text-[11px] text-zinc-500 font-normal">
+                  Leave blank to auto-generate
+                </span>
               </label>
               <input
                 type="text"
-                placeholder="e.g. TRK12345 or courier #"
+                placeholder="e.g. TRK-9921 or courier #"
                 value={trackingNumber}
                 onChange={(e) => setTrackingNumber(e.target.value)}
-                className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm font-mono placeholder-zinc-600 focus:outline-none focus:border-sky-500"
+                className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-xl text-white text-sm font-mono placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
               />
             </div>
 
@@ -408,12 +471,14 @@ export default function PosPage() {
                 onClick={() => setShowExtras(!showExtras)}
                 className="text-zinc-400 hover:text-zinc-200 flex items-center gap-1.5 text-xs font-medium"
               >
-                <Tag className="w-3.5 h-3.5 text-purple-400" />
-                <span>{showExtras ? "Hide options" : "+ Add discount / note"}</span>
+                <Tag className="w-3.5 h-3.5" />
+                <span>
+                  {showExtras ? "Hide options" : "+ Add discount / note"}
+                </span>
               </button>
 
               {discount > 0 && (
-                <span className="text-sm text-purple-400 font-bold bg-purple-500/15 border border-purple-500/30 px-2 py-0.5 rounded-md">
+                <span className="text-sm text-rose-400 font-semibold">
                   -{formatCurrency(discount, currency)}
                 </span>
               )}
@@ -422,8 +487,7 @@ export default function PosPage() {
             {showExtras && (
               <div className="p-3.5 bg-zinc-900/60 rounded-xl space-y-2.5 border border-zinc-800 text-sm animate-in fade-in">
                 <div>
-                  <label className="block text-xs text-purple-300 mb-1 font-semibold flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-purple-400 inline-block" />
+                  <label className="block text-xs text-zinc-400 mb-1 font-medium">
                     Discount Amount ({currency})
                   </label>
                   <input
@@ -433,7 +497,7 @@ export default function PosPage() {
                     placeholder="e.g. 50"
                     value={discountAmount}
                     onChange={(e) => setDiscountAmount(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-lg text-white text-sm focus:outline-none focus:border-purple-500"
+                    className="w-full px-3 py-2 bg-[#09090b] border border-zinc-700 rounded-lg text-white text-sm focus:outline-none"
                   />
                 </div>
 
@@ -479,18 +543,10 @@ export default function PosPage() {
 
             {/* Total Display */}
             <div className="pt-2 border-t border-zinc-800 flex items-center justify-between">
-              <div>
-                <span className="text-sm text-zinc-400 font-medium block">Total to Pay</span>
-                {permissions?.canViewFinancials && cart.length > 0 && (
-                  <span className="text-xs text-emerald-400 font-medium">
-                    Est. Profit: +{formatCurrency(
-                      cart.reduce((acc, item) => acc + (item.unitPrice - (item.product.costPrice || 0)) * item.quantity, 0) - discount,
-                      currency
-                    )}
-                  </span>
-                )}
-              </div>
-              <span className="text-2xl font-black text-emerald-400 font-mono">
+              <span className="text-sm text-zinc-400 font-medium">
+                Total to Pay
+              </span>
+              <span className="text-2xl font-black text-white">
                 {formatCurrency(netTotal, currency)}
               </span>
             </div>
@@ -498,7 +554,11 @@ export default function PosPage() {
             {/* Big Complete Button */}
             <button
               type="submit"
-              disabled={submitting || cart.length === 0 || (hasDeficit && !managerOverride)}
+              disabled={
+                submitting ||
+                cart.length === 0 ||
+                (hasDeficit && !managerOverride)
+              }
               className="w-full py-3.5 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-black font-bold rounded-xl text-base transition-all flex items-center justify-center gap-2 shadow-sm"
             >
               {submitting ? (

@@ -5,14 +5,13 @@ import { getPermissions } from "@/types";
 
 export async function GET(req: NextRequest) {
   const user = await getSessionUser(req);
-  if (!user)
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const perms = getPermissions(user.role);
   if (!perms.canViewFinancials) {
     return NextResponse.json(
       { error: "Forbidden: Not authorized to view profit and loss reports" },
-      { status: 403 },
+      { status: 403 }
     );
   }
 
@@ -23,49 +22,19 @@ export async function GET(req: NextRequest) {
 
   // Determine date boundaries
   const now = new Date();
-  let start = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate(),
-    0,
-    0,
-    0,
-    0,
-  );
-  let end = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate(),
-    23,
-    59,
-    59,
-    999,
-  );
+  let start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+  let end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
 
   if (period === "yesterday") {
-    start = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate() - 1,
-      0,
-      0,
-      0,
-      0,
-    );
-    end = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate() - 1,
-      23,
-      59,
-      59,
-      999,
-    );
+    start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 0, 0, 0, 0);
+    end = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 23, 59, 59, 999);
   } else if (period === "this_week") {
     const day = now.getDay();
     const diff = now.getDate() - day + (day === 0 ? -6 : 1); // Monday
-    start = new Date(now.setDate(diff));
-    start.setHours(0, 0, 0, 0);
+    const weekStart = new Date(now);
+    weekStart.setDate(diff);
+    weekStart.setHours(0, 0, 0, 0);
+    start = weekStart;
     end = new Date();
   } else if (period === "this_month") {
     start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
@@ -75,8 +44,12 @@ export async function GET(req: NextRequest) {
     start.setHours(0, 0, 0, 0);
     end = new Date();
   } else if (period === "custom" && customStart && customEnd) {
-    start = new Date(`${customStart}T00:00:00.000Z`);
-    end = new Date(`${customEnd}T23:59:59.999Z`);
+    const parsedStart = new Date(`${customStart}T00:00:00.000Z`);
+    const parsedEnd = new Date(`${customEnd}T23:59:59.999Z`);
+    if (!isNaN(parsedStart.getTime()) && !isNaN(parsedEnd.getTime())) {
+      start = parsedStart;
+      end = parsedEnd;
+    }
   }
 
   try {
@@ -123,10 +96,7 @@ export async function GET(req: NextRequest) {
       OTHER: 0,
     };
 
-    const productSalesMap = new Map<
-      string,
-      { name: string; quantity: number; revenue: number }
-    >();
+    const productSalesMap = new Map<string, { name: string; quantity: number; revenue: number }>();
 
     for (const sale of sales) {
       totalGrossSubtotal += sale.subtotal;
@@ -135,12 +105,8 @@ export async function GET(req: NextRequest) {
       totalCogs += sale.totalCost;
 
       // Payment method grouping
-      const method =
-        sale.paymentMethod in paymentMethodBreakdown
-          ? sale.paymentMethod
-          : "OTHER";
-      paymentMethodBreakdown[method] =
-        (paymentMethodBreakdown[method] || 0) + sale.totalAmount;
+      const method = sale.paymentMethod in paymentMethodBreakdown ? sale.paymentMethod : "OTHER";
+      paymentMethodBreakdown[method] = (paymentMethodBreakdown[method] || 0) + sale.totalAmount;
 
       for (const item of sale.items) {
         if (item.isCostEstimated) {
@@ -159,23 +125,34 @@ export async function GET(req: NextRequest) {
     }
 
     const grossProfit = totalSalesRevenue - totalCogs;
-    const grossMarginPercent =
-      totalSalesRevenue > 0 ? (grossProfit / totalSalesRevenue) * 100 : 0;
+    const grossMarginPercent = totalSalesRevenue > 0 ? (grossProfit / totalSalesRevenue) * 100 : 0;
 
     // Expenses breakdown
     let totalOperatingExpenses = 0;
+    let totalCashOutflows = 0;
+    let totalOtherCashInflows = 0;
     const expenseCategoryBreakdown: Record<string, number> = {};
 
     for (const exp of expenses) {
-      if (exp.type === "EXPENSE" || exp.type === "CASH_OUTFLOW") {
+      if (exp.type === "EXPENSE") {
         totalOperatingExpenses += exp.amount;
-        expenseCategoryBreakdown[exp.category] =
-          (expenseCategoryBreakdown[exp.category] || 0) + exp.amount;
+        expenseCategoryBreakdown[exp.category] = (expenseCategoryBreakdown[exp.category] || 0) + exp.amount;
+      } else if (exp.type === "CASH_OUTFLOW") {
+        totalCashOutflows += exp.amount;
+        expenseCategoryBreakdown[exp.category] = (expenseCategoryBreakdown[exp.category] || 0) + exp.amount;
+      } else if (exp.type === "CASH_INFLOW") {
+        totalOtherCashInflows += exp.amount;
       }
     }
 
     // Net Profit: Gross Profit - Operating Expenses
     const netProfit = grossProfit - totalOperatingExpenses;
+
+    // Net Cash Movement: (Cash Sales + Inflows) - (Operating Expenses + Cash Outflows paid in cash)
+    const netCashMovement =
+      (paymentMethodBreakdown["CASH"] || 0) +
+      totalOtherCashInflows -
+      (totalOperatingExpenses + totalCashOutflows);
 
     // Top selling products sorted by quantity
     const topProducts = Array.from(productSalesMap.values())
@@ -239,10 +216,14 @@ export async function GET(req: NextRequest) {
         grossProfit,
         grossMarginPercent,
         operatingExpenses: totalOperatingExpenses,
+        otherCashOutflows: totalCashOutflows,
+        otherCashInflows: totalOtherCashInflows,
         netProfit,
+        netCashMovement,
         hasEstimatedCosts: itemsWithEstimatedCostCount > 0,
         estimatedCostLineItemsCount: itemsWithEstimatedCostCount,
       },
+      paymentMethods: paymentMethodBreakdown,
       expenseCategories: expenseCategoryBreakdown,
       topProducts,
       inventoryStatus: {
@@ -259,9 +240,7 @@ export async function GET(req: NextRequest) {
     });
   } catch (error) {
     console.error("Report summary error:", error);
-    return NextResponse.json(
-      { error: "Failed to generate report" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Failed to generate report" }, { status: 500 });
   }
 }
+
